@@ -9,6 +9,7 @@ import re
 import shutil
 import sys
 
+sys.stdout.reconfigure(encoding='utf-8')  # Windows konsolu
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 FREE_MUSIC = {'orman-gecesi.mp3'}
 
