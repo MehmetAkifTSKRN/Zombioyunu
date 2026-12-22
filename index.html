@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="theme-color" content="#1b2a1d" />
-<title>Zombi Dalgası</title>
+<title>Zombi Dalgası: Kapı</title>
 <link rel="icon" href="assets/ui/logo.png" />
 <style>
   /* Pixel UI pack 3'te font yok; piksel havası için sert gölgeli kalın sistem fontu kullanılıyor */
@@ -36,6 +36,7 @@
     overflow-y: auto; touch-action: pan-y;
   }
   .overlay.show { display: flex; animation: fadeIn .2s steps(4); }
+  .overlay > * { flex-shrink: 0; } /* küçük ekranda üst üste binmesin, kaydırılsın */
   .overlay > :first-child { margin-top: auto; }
   .overlay > :last-child { margin-bottom: auto; }
   @keyframes fadeIn { from { opacity: 0 } to { opacity: 1 } }
@@ -201,54 +202,145 @@
   .mlist li span { font-size: 11px; opacity: .7; }
   .mvol { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 13px; margin: 4px 0; }
   .mvol input { flex: 1; accent-color: #ffb52e; }
+
+  /* ---------- Genişleme: menü, hikâye, pazar, başarımlar ---------- */
+  .picks { display: flex; flex-wrap: wrap; gap: 2px; justify-content: center; max-width: 760px; }
+  .picks .mbtn, .shophead .mbtn, .links .mbtn { font-size: 14px; padding: 2px 8px; letter-spacing: .5px; text-shadow: 2px 2px 0 #000; }
+  .mbtn:focus-visible { border-image-source: url(assets/ui/btn_orange.png); outline: none; }
+  .mbtn:disabled { filter: brightness(.55); cursor: default; }
+  #menu .tagline { min-height: 21px; margin: 4px 0 10px; } #menu .imgbtn { margin: 10px 6px 0; }
+  .links { margin-top: 8px; }
+  @media (min-height: 761px) and (max-height: 900px) { #upgrade { padding-top: 58px; } #upgrade .upheader { width: 144px; height: 66px; } #upTitle { font-size: 40px; } #cards { margin: 8px 0 6px; } .card { min-height: 232px; padding: 4px 10px; } .card .ic { width: 64px; height: 64px; } }
+  @media (min-height: 761px) and (max-height: 960px) { #menu .logo { width: 96px; height: 96px; margin-bottom: 8px; } #menu .title { font-size: 68px; margin-bottom: 8px; } #menu .imgbtn img { width: 240px; height: 95px; } #menu .controls { margin-top: 12px; } #menu .best { margin-top: 6px; } }
+  #storyBox { width: min(760px, 100%); text-align: left; margin-top: auto; }
+  #story { background: rgba(6, 7, 11, .86); }
+  #storyChapter { font-size: clamp(20px, 4.5vw, 38px); margin: auto 0 18px; color: #ffd43b; letter-spacing: 3px; } #storyChapter ~ #storyBox { margin-top: 0; }
+  .sline { display: flex; gap: 18px; min-height: 124px; }
+  #storyPortrait { width: 112px; height: 112px; flex: none; image-rendering: pixelated; border: 3px solid #000; }
+  #storyName { font-weight: 900; letter-spacing: 2px; font-size: 14px; margin-bottom: 6px; min-height: 18px; }
+  #storyText { font-size: 19px; line-height: 1.5; margin: 0; } #storyText.narr { font-style: italic; } #storyText, #storyName { text-shadow: 2px 2px 0 #000; }
+  .sbtns { display: flex; justify-content: flex-end; gap: 4px; flex-wrap: wrap; } .sbtns .btn { font-size: 15px; min-width: 100px; padding: 2px 10px; }
+  #storyChoices { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; margin-bottom: auto; padding-top: 12px; }
+  .shopbox { width: min(860px, 100%); border-style: solid; border-color: transparent; border-width: calc(var(--u) * 5); border-image: url(assets/ui/menu_board.png) 5 fill / calc(var(--u) * 5) stretch; image-rendering: pixelated; padding: 4px 8px; }
+  .shophead { display: flex; align-items: center; gap: 10px; font-weight: 900; letter-spacing: 1px; margin-bottom: 4px; color: #ffe08a; text-shadow: 2px 2px 0 #000; } .shophead .mbtn { margin-left: auto; }
+  #shopCoins { color: #ffd43b; font-size: 18px; } #shopCoins::before { content: ''; display: inline-block; width: 12px; height: 12px; background: #f2a53f; border: 3px solid #ffd43b; border-radius: 50%; margin-right: 6px; vertical-align: -3px; }
+  #shop { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  .shopitem { display: flex; align-items: center; gap: 8px; color: #fff; background: none; border-style: solid; border-color: transparent; border-width: 8px; border-image: url(assets/ui/btn_gray.png) 5 fill / 8px stretch; image-rendering: pixelated; padding: 0 4px; font-size: 13px; font-weight: 700; text-align: left; min-height: 46px; text-shadow: 1px 1px 0 #000; }
+  .shopitem canvas { width: 28px; height: 28px; image-rendering: pixelated; flex: none; } .shopitem.weapon canvas { width: 64px; height: 28px; }
+  .shopitem .sn { flex: 1; } .shopitem .sp { color: #ffd43b; font-weight: 900; } .shopitem:hover:not(:disabled), .shopitem:focus-visible { border-image-source: url(assets/ui/btn_orange.png); outline: none; }
+  .shopitem:disabled { filter: brightness(.6); cursor: default; }
+  #achList { display: grid; grid-template-columns: repeat(3, minmax(0, 270px)); gap: 8px; margin: 12px 0; text-align: left; }
+  .ach { border-style: solid; border-color: transparent; border-width: 10px; border-image: url(assets/ui/menu_board.png) 5 fill / 10px stretch; image-rendering: pixelated; padding: 0 6px; text-shadow: 1px 1px 0 #000; filter: brightness(.6); } .ach b { display: block; } .ach span { font-size: 12.5px; } .ach.got { filter: none; } .ach.got b { color: #ffd43b; }
+  @media (max-width: 720px) { #achList { grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; } #shop { grid-template-columns: repeat(2, minmax(0, 1fr)); } #storyPortrait { width: 72px; height: 72px; } #storyText { font-size: 16px; } .sline { gap: 12px; } }
+  @media (max-height: 760px) { #menu .logo { display: none; } #menu .controls { margin-top: 8px; } #upgrade .upheader { display: none; } .card { min-height: 236px; } .card .ic { width: 72px; height: 72px; } }
 </style>
 </head>
 <body>
 <canvas id="game"></canvas>
 <div id="safeProbe"></div>
-<button id="btnPause" class="iconbtn" aria-label="Duraklat" title="Duraklat (ESC)"><img src="assets/ui/pause.png" alt=""></button>
-<button id="btnMute" class="iconbtn" aria-label="Sesi aç/kapa" title="Sesi aç/kapa (M)"><canvas id="muteIcon" width="16" height="16"></canvas></button>
-<button id="btnMusic" class="iconbtn" aria-label="Müzik" title="Müzik (oyun durmaz)"><canvas id="musicIcon" width="16" height="16"></canvas></button>
+<button id="btnPause" class="iconbtn" aria-label="Duraklat / Pause" title="ESC"><img src="assets/ui/pause.png" alt=""></button>
+<button id="btnMute" class="iconbtn" aria-label="Ses / Sound" title="M"><canvas id="muteIcon" width="16" height="16"></canvas></button>
+<button id="btnMusic" class="iconbtn" aria-label="Müzik / Music" title="Müzik / Music"><canvas id="musicIcon" width="16" height="16"></canvas></button>
 <div id="musicPanel" class="mpanel panel">
-  <div class="mhead"><span>MÜZİK</span><button id="mClose" class="mbtn" aria-label="Kapat">X</button></div>
+  <div class="mhead"><span data-en="MUSIC">MÜZİK</span><button id="mClose" class="mbtn" aria-label="Kapat">X</button></div>
   <div class="mnow"><div id="mTitle"></div><div id="mArtist"></div></div>
   <div class="mctrl">
     <button id="mPrev" class="mbtn" title="Önceki">◀◀</button>
     <button id="mPlay" class="mbtn" title="Oynat / durdur">❚❚</button>
     <button id="mNext" class="mbtn" title="Sonraki">▶▶</button>
-    <button id="mShuffle" class="mbtn" title="Karışık çal">KARIŞIK</button>
-    <button id="mRepeat" class="mbtn" title="Şarkıyı tekrarla">TEKRAR</button>
+    <button id="mShuffle" class="mbtn" data-en="SHUFFLE">KARIŞIK</button>
+    <button id="mRepeat" class="mbtn" data-en="REPEAT">TEKRAR</button>
   </div>
   <ol id="mList" class="mlist"></ol>
-  <label class="mvol">Müzik <input id="mVol" type="range" min="0" max="100"></label>
-  <label class="mvol">Efekt <input id="sVol" type="range" min="0" max="100"></label>
+  <label class="mvol"><span data-en="Music">Müzik</span> <input id="mVol" type="range" min="0" max="100"></label>
+  <label class="mvol"><span data-en="Effects">Efekt</span> <input id="sVol" type="range" min="0" max="100"></label>
 </div>
 
 <!-- Başlangıç ekranı -->
 <div id="menu" class="overlay show">
   <img class="logo" src="assets/ui/logo.png" alt="">
-  <h1 class="title">ZOMBİ<br><span>DALGASI</span></h1>
-  <p class="tagline txtshadow">Hızlı ol, durma, parçala. 10 dalga, 3 silah, sonunda Dev Zombi!</p>
+  <h1 class="title" data-en="ZOMBIE<br><span>WAVE</span>">ZOMBİ<br><span>DALGASI</span></h1>
+  <p id="modeDesc" class="tagline txtshadow"></p>
+  <div id="modes" class="picks"></div>
+  <div id="diffs" class="picks"></div>
   <button id="btnStart" class="imgbtn" aria-label="Başla" title="Başla"><img src="assets/ui/play.png" alt="Başla"></button>
   <div class="controls">
     <div class="box">
-      <h3>BİLGİSAYAR</h3>
-      <p><span class="key">W</span><span class="key">A</span><span class="key">S</span><span class="key">D</span> / ok tuşları: hareket</p>
-      <p><span class="key">Mouse</span> nişan al</p>
-      <p><span class="key">Sol tık</span> ateş · <span class="key">1</span><span class="key">2</span><span class="key">3</span> / tekerlek: silah</p>
-      <p><span class="key">Shift</span> / <span class="key">Boşluk</span> dash · <span class="key">E</span> infaz</p>
-      <p><span class="key">ESC</span> duraklat · <span class="key">M</span> ses · <span class="key">H</span> hitbox</p>
+      <h3 data-en="COMPUTER">BİLGİSAYAR</h3>
+      <p><span class="key">W</span><span class="key">A</span><span class="key">S</span><span class="key">D</span> <span data-en="/ arrows: move">/ ok tuşları: hareket</span></p>
+      <p><span class="key">Mouse</span> <span data-en="aim">nişan al</span> · <span class="key" data-en="Left click">Sol tık</span> <span data-en="fire">ateş</span></p>
+      <p><span class="key">1</span>-<span class="key">9</span> <span data-en="/ wheel: weapon">/ tekerlek: silah</span> · <span class="key">R</span> <span data-en="reload">şarjör</span></p>
+      <p><span class="key">Shift</span> / <span class="key" data-en="Space">Boşluk</span> dash · <span class="key">E</span> <span data-en="execute">infaz</span></p>
+      <p><span class="key">G</span> <span data-en="grenade">bomba</span> · <span class="key">F</span> <span data-en="rage">öfke</span> · <span class="key">ESC</span> <span data-en="pause">duraklat</span> · <span class="key">M</span> <span data-en="sound">ses</span></p>
     </div>
     <div class="box">
-      <h3>TELEFON / TABLET</h3>
-      <p>Sol alt joystick: hareket</p>
-      <p>Sağ alt joystick: nişan al ve ateş et</p>
-      <p>DASH, SİLAH ve İNFAZ butonları sağ altta</p>
-      <p>Sağ üst: duraklat, müzik ve ses</p>
-      <p>Kartlara dokunarak özellik seç</p>
+      <h3 data-en="PHONE / TABLET">TELEFON / TABLET</h3>
+      <p data-en="Bottom left joystick: move">Sol alt joystick: hareket</p>
+      <p data-en="Bottom right joystick: aim and fire">Sağ alt joystick: nişan al ve ateş et</p>
+      <p data-en="Buttons at the bottom right: dash, weapon, execute">DASH, SİLAH ve İNFAZ butonları sağ altta</p>
+      <p data-en="Top right: pause, music and sound">Sağ üst: duraklat, müzik ve ses</p>
+      <p data-en="Tap a card to pick an upgrade">Kartlara dokunarak özellik seç</p>
     </div>
   </div>
+  <div class="links">
+    <button id="btnHelp" class="mbtn" data-en="TIPS">İPUÇLARI</button>
+    <button id="btnAch" class="mbtn" data-en="ACHIEVEMENTS">BAŞARIMLAR</button>
+  </div>
   <div class="best txtshadow" id="menuBest"></div>
+</div>
+
+<!-- Yarım kalan oyun: Devam Et / Sıfırla -->
+<div id="resume" class="overlay">
+  <img class="logo" src="assets/ui/logo.png" alt="">
+  <h2 class="big" data-en="UNFINISHED GAME">YARIM KALAN OYUN</h2>
+  <p class="sub" data-en="Your game was saved. Continue where you left off?">Oyunun kaydedildi. Kaldığın yerden devam etmek ister misin?</p>
+  <div class="stats panel" id="resumeInfo"></div>
+  <div class="btns">
+    <button id="btnResumeRun" class="btn big"><img src="assets/ui/resume.png" alt=""><span data-en="Continue">Devam Et</span></button>
+    <button id="btnResetRun" class="btn big gray" data-en="Reset">Sıfırla</button>
+    <button class="btn gray back"><img src="assets/ui/exit.png" alt=""><span data-en="Main Menu">Ana Menü</span></button>
+  </div>
+  <p class="hint txtshadow" data-en="Reset deletes this game and starts over. High scores and achievements are kept.">Sıfırla bu oyunu siler ve baştan başlatır. Rekorlar ve başarımlar kalır.</p>
+</div>
+
+<!-- İpuçları -->
+<div id="help" class="overlay">
+  <h2 class="big" data-en="TIPS">İPUÇLARI</h2>
+  <div class="controls">
+    <div class="box">
+      <h3 data-en="FIGHTING">DÖVÜŞ</h3>
+      <p data-en="You take no damage while dashing.">Dash sırasında hasar almazsın.</p>
+      <p data-en="Execute glowing zombies to get health back.">Parlayan zombiyi infaz et, can kazan.</p>
+      <p data-en="Rage: use it when the red bar is full.">Öfke: kırmızı çubuk dolunca kullan.</p>
+      <p data-en="Shield bearers stop light bullets: flank them or use heavy weapons and explosives.">Kalkanlılar hafif mermiyi keser: arkalarına geç ya da ağır silah ve patlayıcı kullan.</p>
+    </div>
+    <div class="box">
+      <h3 data-en="LOOT AND SAVING">GANİMET VE KAYIT</h3>
+      <p data-en="Kills earn coins. Spend them in the shop between waves.">Öldürdükçe altın kazanırsın. Dalga arasında kara borsada harca.</p>
+      <p data-en="Glowing orbs: triple damage, freeze, nuke, shield...">Parlayan küreler: üç kat hasar, dondurma, bomba, kalkan...</p>
+      <p data-en="The game saves itself. If it closes suddenly, you can continue where you left off.">Oyun kendini kaydeder. Aniden kapanırsa kaldığın yerden devam edersin.</p>
+    </div>
+  </div>
+  <div class="btns"><button class="btn gray back" data-en="Back">Geri</button></div>
+  <button id="btnLang" class="mbtn" data-en="Türkçe">English</button>
+</div>
+
+<!-- Başarımlar -->
+<div id="achievements" class="overlay">
+  <h2 class="big" data-en="ACHIEVEMENTS">BAŞARIMLAR</h2>
+  <p class="sub" id="achCount"></p>
+  <div id="achList"></div>
+  <div class="btns"><button class="btn gray back" data-en="Back">Geri</button></div>
+</div>
+
+<!-- Hikâye sahnesi -->
+<div id="story" class="overlay">
+  <h2 id="storyChapter"></h2>
+  <div id="storyBox" class="panel">
+    <div class="sline"><canvas id="storyPortrait" width="32" height="32"></canvas><div><div id="storyName"></div><p id="storyText"></p></div></div>
+    <div class="sbtns"><button id="storySkip" class="btn gray" data-en="Skip">Geç</button><button id="storyNext" class="btn" data-en="Next">Devam</button></div>
+  </div>
+  <div id="storyChoices"></div>
 </div>
 
 <!-- Özellik seçim ekranı -->
@@ -257,42 +349,48 @@
   <h2 class="big" id="upTitle">Özellik Seç</h2>
   <p class="sub" id="upSub"></p>
   <div id="cards"></div>
-  <p class="hint txtshadow">Klavyeden 1 / 2 / 3 tuşlarıyla da seçebilirsin</p>
+  <div class="shopbox" id="shopBox">
+    <div class="shophead"><span data-en="BLACK MARKET">KARA BORSA</span><span id="shopCoins"></span><button id="btnReroll" class="mbtn"></button></div>
+    <div id="shop"></div>
+  </div>
+  <p class="hint txtshadow" data-en="Pick a card with 1 / 2 / 3. Shop first: choosing a card starts the wave.">Kartı 1 / 2 / 3 ile seçebilirsin. Önce alışveriş: kart seçince dalga başlar.</p>
 </div>
 
 <!-- Duraklatma ekranı -->
 <div id="pause" class="overlay">
-  <h2 class="big">DURAKLATILDI</h2>
+  <h2 class="big" data-en="PAUSED">DURAKLATILDI</h2>
   <div class="btns">
-    <button id="btnResume" class="btn"><img src="assets/ui/resume.png" alt="">Devam Et</button>
-    <button id="btnMusic2" class="btn gray">Müzik</button>
-    <button id="btnRestart" class="btn gray">Yeniden Başla</button>
-    <button id="btnMenu1" class="btn gray"><img src="assets/ui/exit.png" alt="">Ana Menü</button>
+    <button id="btnResume" class="btn"><img src="assets/ui/resume.png" alt=""><span data-en="Resume">Devam Et</span></button>
+    <button id="btnMusic2" class="btn gray" data-en="Music">Müzik</button>
+    <button id="btnRestart" class="btn gray" data-en="Restart">Yeniden Başla</button>
+    <button id="btnMenu1" class="btn gray"><img src="assets/ui/exit.png" alt=""><span data-en="Main Menu">Ana Menü</span></button>
   </div>
 </div>
 
 <!-- Game Over ekranı -->
 <div id="gameover" class="overlay">
-  <h2 class="big" style="color:#ff5a4f">ÖLDÜN!</h2>
-  <p class="sub">Zombiler seni yakaladı...</p>
+  <h2 class="big" style="color:#ff5a4f" data-en="YOU DIED!">ÖLDÜN!</h2>
+  <p class="sub" id="goSub"></p>
   <div class="stats panel" id="goStats"></div>
   <div class="btns">
-    <button id="btnRetry" class="btn big">Tekrar Oyna</button>
-    <button id="btnMenu2" class="btn gray"><img src="assets/ui/exit.png" alt="">Ana Menü</button>
+    <button id="btnRetry" class="btn big" data-en="Play Again">Tekrar Oyna</button>
+    <button id="btnGoContinue" class="btn big" data-en="Chapter Checkpoint">Bölüm Başından</button>
+    <button id="btnMenu2" class="btn gray"><img src="assets/ui/exit.png" alt=""><span data-en="Main Menu">Ana Menü</span></button>
   </div>
 </div>
 
 <!-- Kazanma ekranı -->
 <div id="win" class="overlay">
-  <h2 class="big" style="color:#ffd43b">TEBRİKLER!</h2>
-  <p class="sub">10 dalganın hepsini atlattın ve Dev Zombi'yi yendin!</p>
+  <h2 class="big" id="winTitle" style="color:#ffd43b"></h2>
+  <p class="sub" id="winSub"></p>
   <div class="stats panel" id="winStats"></div>
   <div class="btns">
-    <button id="btnWinRetry" class="btn big">Tekrar Oyna</button>
-    <button id="btnMenu3" class="btn gray"><img src="assets/ui/exit.png" alt="">Ana Menü</button>
+    <button id="btnWinRetry" class="btn big" data-en="Play Again">Tekrar Oyna</button>
+    <button id="btnMenu3" class="btn gray"><img src="assets/ui/exit.png" alt=""><span data-en="Main Menu">Ana Menü</span></button>
   </div>
 </div>
 
+<script src="js/i18n.js"></script>
 <script>
 'use strict';
 
@@ -557,6 +655,7 @@ function loadAssets(onDone) {
 function onAssetsReady() {
   for (const k of ['player1', 'player2', 'player3']) { makeTint(k, '#ff3030'); makeTint(k, '#6fe3ff'); }
   for (const k of ['zpack', 'runner1', 'runner2', 'bossIdle', 'bossAttack', 'bossSkill', 'bossSummon', 'minionAppear', 'minionIdle']) { makeTint(k, '#ffffff'); makeTint(k, '#ff2020'); makeTint(k, '#ff9a1a'); }
+  buildCustomSprites(); buildWeaponSprites();
   iconCacheClear();
 }
 
@@ -698,6 +797,7 @@ const Sound = {
       case 'swing': this.noise(t, 0.35, 'bandpass', 600, 2800, 0.6, 2); break;
       case 'summon': this.tone(t, 0.8, 'sawtooth', 55, 140, 0.25); this.tone(t, 0.8, 'sine', 82, 41, 0.4); this.noise(t, 0.7, 'bandpass', 300, 1200, 0.3, 4); break;
       case 'callout': this.tone(t, 0.35, 'sawtooth', 110, 220, 0.25); this.noise(t, 0.3, 'lowpass', 1500, 200, 0.4); break;
+      default: if (EXTRA_SYNTH[kind]) EXTRA_SYNTH[kind].call(this, t); // js/arsenal.js
     }
   },
 };
@@ -720,18 +820,21 @@ function drawMuteIcon() {
 /* =====================================================================
    Oyun durumu
    ===================================================================== */
-let state = 'menu'; // menu | upgrade | playing | paused | gameover | win
+let state = 'menu'; // menu | story | upgrade | playing | paused | gameover | win
 let player = null;
 let zombies = [], bullets = [], particles = [], decals = [], drips = [], texts = [], lights = [], pickups = [];
 let debugHitbox = false; // H tuşu: hitbox'ları göster
 let score = 0, kills = 0, playTime = 0, zombieId = 0;
 let camX = WW / 2, camY = WH / 2, shake = 0, hitVignette = 0, menuTime = 0;
 let banner = null;
-const wave = { num: 0, queue: [], spawnTimer: 0, startDelay: 0, active: false, cleared: false, clearTimer: 0, boss: null };
-let bestScore = 0;
-try { bestScore = parseInt(localStorage.getItem('zombiDalgasi_best') || '0', 10) || 0; } catch (e) { /* depolama yok */ }
+const wave = { num: 0, queue: [], spawnTimer: 0, startDelay: 0, active: false, cleared: false, clearTimer: 0, bosses: [], get boss() { return this.bosses.find(b => !b.dead) || null; } };
+// Rekorlar mod başına tutulur; eski sürümün rekoru Klasik moda sayılır
+try { SAVE.best.classic = Math.max(SAVE.best.classic || 0, parseInt(localStorage.getItem('zombiDalgasi_best') || '0', 10) || 0); } catch (e) { /* depolama yok */ }
+const bestScore = () => SAVE.best[game.mode] || 0;
 function saveBest() {
-  if (score > bestScore) { bestScore = score; try { localStorage.setItem('zombiDalgasi_best', String(bestScore)); } catch (e) {} }
+  if (!player) return;
+  SAVE.best[game.mode] = Math.max(bestScore(), score); SAVE.bestWave[game.mode] = Math.max(SAVE.bestWave[game.mode] || 0, wave.num);
+  saveData();
 }
 
 /* =====================================================================
@@ -760,14 +863,19 @@ window.addEventListener('keydown', e => {
     const i = parseInt(e.code.slice(-1), 10) - 1;
     if (currentCards[i]) chooseUpgrade(currentCards[i]);
   }
-  if ((state === 'menu') && (e.code === 'Enter' || e.code === 'Space')) newGame();
+  const onButton = e.target.closest && e.target.closest('button'); // odaktaki buton zaten kendi tıklamasını yapar
+  if (state === 'menu' && !onButton && $('menu').classList.contains('show') && (e.code === 'Enter' || e.code === 'Space')) startPressed();
+  else if (state === 'menu' && !onButton && $('resume').classList.contains('show') && e.code === 'Enter') resumeContinue();
+  else if (state === 'story' && !onButton && !e.repeat && (e.code === 'Enter' || e.code === 'Space' || e.code === 'KeyE')) storyNext();
   else if (state === 'playing') {
-    const wk = { Digit1: 'pistol', Numpad1: 'pistol', Digit2: 'shotgun', Numpad2: 'shotgun', Digit3: 'rocket', Numpad3: 'rocket', Digit4: 'rifle', Numpad4: 'rifle', Digit5: 'sniper', Numpad5: 'sniper' }[e.code];
+    const wk = /^(Digit|Numpad)[1-9]$/.test(e.code) ? WEAPON_ORDER[e.code.slice(-1) - 1] : null;
     if (e.code === 'KeyR') startReload();
     if (wk) setWeapon(wk);
     if (e.code === 'KeyQ') cycleWeapon(1);
     if (e.code === 'ShiftLeft' || e.code === 'ShiftRight' || e.code === 'Space') tryDash();
     if (e.code === 'KeyE') tryGlory();
+    if (e.code === 'KeyG') throwGrenade();
+    if (e.code === 'KeyF') tryRage();
   }
   if (e.code === 'KeyM') Sound.toggleMute();
   if (e.code === 'KeyH') debugHitbox = !debugHitbox;
@@ -853,9 +961,9 @@ const TREE_PALETTES = [ // sadece kod-çizimi yedeği için
   { dark: '#27593a', mid: '#347748', light: '#4f985d' },
   { dark: '#3b6a22', mid: '#4f8a2d', light: '#6eaa3f' },
 ];
-const SIGN_TEXTS = ['TEHLİKE!', 'DİKKAT', 'KÖY →', '← ORMAN', 'KAÇ!', 'ÇIKIŞ YOK', 'ZOMBİ VAR', 'GERİ DÖN'];
+const SIGN_TEXTS = [['TEHLİKE!', 'DANGER!'], ['DİKKAT', 'CAUTION'], ['KÖY →', 'VILLAGE →'], ['← ORMAN', '← FOREST'], ['KAÇ!', 'RUN!'], ['ÇIKIŞ YOK', 'NO EXIT'], ['ZOMBİ VAR', 'ZOMBIES'], ['GERİ DÖN', 'TURN BACK']];
 const FLOWER_COLORS = ['#ff6b9a', '#ffd43b', '#ffffff', '#b197fc', '#ff8787', '#74c0fc'];
-const TREE_KINDS = ['pineBig', 'pineBig', 'pineA', 'pineB', 'pineA', 'pineB', 'deadTree'];
+let TREE_KINDS = ['pineBig', 'pineBig', 'pineA', 'pineB', 'pineA', 'pineB', 'deadTree'];
 const BUSH_KINDS = ['agaveA', 'agaveB', 'agaveA', 'agaveB', 'coralR', 'coralO', 'coralP'];
 
 // Bir çember engel için yer uygun mu?
@@ -950,12 +1058,12 @@ function generateWorld() {
     world.obstacles.push(rock); world.rocks.push(rock); n++;
   }
   // --- Tahta tabelalar (dekor, kodla çizilir: pakette tabela yok) ---
-  world.signs.push({ dk: 'sign', x: WW / 2 + 95, y: WH / 2 - 110, sortY: WH / 2 - 110, rot: -0.05, text: 'HAYATTA KAL!' });
+  world.signs.push({ dk: 'sign', x: WW / 2 + 95, y: WH / 2 - 110, sortY: WH / 2 - 110, rot: -0.05, text: L('HAYATTA KAL!', 'STAY ALIVE!') });
   for (let n = 0, tries = 0; n < C.world.signs && tries < 500; tries++) {
     const x = rand(150, WW - 150), y = rand(150, WH - 150);
     if (Math.hypot(x - WW / 2, y - WH / 2) < C.world.safeRadius) continue;
     if (nearObstacle(x, y, 60)) continue;
-    world.signs.push({ dk: 'sign', x, y, sortY: y, rot: rand(-0.12, 0.12), text: pick(SIGN_TEXTS) }); n++;
+    world.signs.push({ dk: 'sign', x, y, sortY: y, rot: rand(-0.12, 0.12), text: L(...pick(SIGN_TEXTS)) }); n++;
   }
   // --- Çalılar (dekor, engel değil) ---
   for (let n = 0, tries = 0; n < C.world.bushes && tries < 3000; tries++) {
@@ -1013,8 +1121,9 @@ function vnoise(x, y, s) {
   return (a + (b - a) * u) * (1 - v) + (c + (d - c) * u) * v;
 }
 const BAYER4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(v => (v + 0.5) / 16 - 0.5);
-const GRASS = [[0x3b, 0x66, 0x33], [0x45, 0x75, 0x39], [0x4f, 0x83, 0x3f], [0x5a, 0x90, 0x46]];
-const DIRT = [[0x5e, 0x50, 0x36], [0x6e, 0x5e, 0x3f], [0x7d, 0x6b, 0x48]];
+let GRASS = [[0x3b, 0x66, 0x33], [0x45, 0x75, 0x39], [0x4f, 0x83, 0x3f], [0x5a, 0x90, 0x46]];
+let DIRT = [[0x5e, 0x50, 0x36], [0x6e, 0x5e, 0x3f], [0x7d, 0x6b, 0x48]];
+let TUFTS = [[0x6d, 0xa5, 0x52], [0x2e, 0x52, 0x29]]; // çimen öbeği renkleri (bölgeye göre değişir: js/modes.js)
 const hexRGB = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
 
 function renderChunk(ci, cj) {
@@ -1043,7 +1152,7 @@ function renderChunk(ci, cj) {
     d[o] = col[0] * k; d[o + 1] = col[1] * k; d[o + 2] = col[2] * k; d[o + 3] = 255;
   }
   // çimen öbekleri ve çakıllar (dünya ızgarasına bağlı => dikişsiz)
-  const TUFT = [0x6d, 0xa5, 0x52], TUFT_D = [0x2e, 0x52, 0x29], PEB = [0x8d, 0x8f, 0x86], PEB_D = [0x5a, 0x5c, 0x55];
+  const [TUFT, TUFT_D] = TUFTS, PEB = [0x8d, 0x8f, 0x86], PEB_D = [0x5a, 0x5c, 0x55];
   for (let y = -2; y < n + 2; y++) for (let x = -2; x < n + 2; x++) {
     const gx = gx0 + x, gy = gy0 + y, h = hash2(gx, gy, 4);
     if (h < 0.014) {
@@ -1267,9 +1376,9 @@ function navLOS(x0, y0, x1, y1) {
    Özellikler (yükseltmeler)
    ===================================================================== */
 const RARITY = {
-  common:    { label: 'SIRADAN',  color: '#b8c2cc', bg: '#3a4552' },
-  rare:      { label: 'NADİR',    color: '#4dabf7', bg: '#1d4370' },
-  legendary: { label: 'EFSANEVİ', color: '#ffc93c', bg: '#6b4a0c' },
+  common:    { label: 'SIRADAN',  en: 'COMMON', color: '#b8c2cc', bg: '#3a4552' },
+  rare:      { label: 'NADİR',    en: 'RARE', color: '#4dabf7', bg: '#1d4370' },
+  legendary: { label: 'EFSANEVİ', en: 'LEGENDARY', color: '#ffc93c', bg: '#6b4a0c' },
 };
 const UPGRADES = [
   { id: 'damage',    name: 'Güçlü Mermi',      rarity: 'common',    max: 10, desc: () => '+%25 mermi hasarı',                              apply: s => { s.damageMult += 0.25; } },
@@ -1531,7 +1640,7 @@ function updatePlayer(dt) {
   const { mx, my } = moveInput();
   if (p.dashT > 0) updateDash(dt);
   else {
-    const spd = C.player.speed * p.stats.speedMult;
+    const spd = C.player.speed * p.stats.speedMult * playerSpeedMul(p);
     const k = 1 - Math.exp(-14 * dt);
     p.vx += (mx * spd - p.vx) * k; p.vy += (my * spd - p.vy) * k;
   }
@@ -1568,6 +1677,7 @@ function updatePlayer(dt) {
 function damagePlayer(amount, fx, fy) {
   const p = player;
   if (!p.alive || p.invuln > 0 || p.dashT > 0 || p.glory || p.gloryShield > 0) return;
+  amount = incomingDamage(amount); // zorluk, zırh, kalkan
   p.hp -= amount;
   p.invuln = C.player.invulnTime;
   shake = Math.max(shake, C.effects.shakeOnHit);
@@ -1581,7 +1691,7 @@ function damagePlayer(amount, fx, fy) {
       // İkinci Şans
       p.stats.revives--;
       p.hp = p.maxHp * 0.5; p.invuln = 2.5;
-      addText(p.x, p.y - 40, 'İKİNCİ ŞANS!', '#ffd43b', 26, 1.6);
+      addText(p.x, p.y - 40, L('İKİNCİ ŞANS!', 'SECOND CHANCE!'), '#ffd43b', 26, 1.6);
       addParticle({ x: p.x, y: p.y, vx: 0, vy: 0, life: 0.7, max: 0.7, size: 20, grow: 420, color: '#ffd43b', drag: 0, kind: 2 });
       for (const z of zombies) {
         const zx = z.x - p.x, zy = z.y - p.y, zd = Math.hypot(zx, zy) || 1;
@@ -1608,15 +1718,17 @@ const ZOMBIE_LOOKS = {
   minion: { skins: ['#3a3340'], shirts: ['#1f1a24'], pants: '#120f16' },
 };
 function spawnZombie(type, x, y) {
-  const t = C.zombies[type], n = wave.num, isBoss = type === 'boss';
-  const hpMul = isBoss ? 1 : 1 + C.waves.hpGrowth * (n - 1);
-  const spMul = isBoss ? 1 : 1 + C.waves.speedGrowth * (n - 1);
+  const t = C.zombies[type], n = wave.num, isBoss = isBossType(type);
+  const E = C.elite, elite = !isBoss && type !== 'crawler' && type !== 'minion' && game.mode !== 'classic' && n >= E.from && Math.random() < (game.mutator === 'elite' ? 0.18 : E.chance + E.perWave * (n - E.from)); // altın haleli seçkin
+  const hpMul = isBoss ? M().bossHp(n, type) * D().hp : waveHpMul(n) * (elite ? E.hp : 1);
+  const spMul = isBoss ? 1 : waveSpeedMul(n);
   const look = ZOMBIE_LOOKS[type];
   const z = {
     id: ++zombieId, type, x, y, vx: 0, vy: 0, kbx: 0, kby: 0,
+    boss: isBoss, elite, scale: elite ? E.scale : 1,
     r: t.radius * (isBoss ? 1 : rand(0.95, 1.06)),
     hp: t.hp * hpMul, maxHp: t.hp * hpMul, speed: t.speed * spMul * (isBoss ? 1 : rand(0.92, 1.08)),
-    damage: t.damage, mass: t.mass, score: t.score,
+    damage: t.damage * (elite ? E.damage : 1), mass: t.mass, score: t.score * (elite ? 3 : 1),
     angle: Math.atan2(player.y - y, player.x - x), hitFlash: 0, walk: rand(0, TAU),
     think: 0, direct: true, tx: x, ty: y, bladeCd: 0, stamp: 0, dead: false,
     turn: type === 'runner' ? 9 : type === 'tank' ? 4 : 6,
@@ -1628,7 +1740,7 @@ function spawnZombie(type, x, y) {
   if (isBoss) {
     z.state = 'chase'; z.timer = 0; z.dashCd = 3; z.dirX = 1; z.dirY = 0; z.enraged = false;
     z.meleeCd = 1.5; z.summonCd = 4; z.swings = 0;
-    wave.boss = z;
+    wave.bosses.push(z);
   }
   if (type === 'minion') z.appearT = t.appearTime; // belirme animasyonu
   zombies.push(z);
@@ -1649,7 +1761,7 @@ function updateBoss(z, dt) {
   const dx = p.x - z.x, dy = p.y - z.y, d = Math.hypot(dx, dy) || 1;
   if (!z.enraged && z.hp < z.maxHp * 0.5) {
     z.enraged = true;
-    showBanner('AZRAİL ÖFKELENDİ!', 'Daha hızlı ve daha sık saldırıyor', 1.8, '#ff6b6b');
+    showBanner(L('AZRAİL ÖFKELENDİ!', 'THE REAPER IS ENRAGED!'), L('Daha hızlı ve daha sık saldırıyor', 'Attacks are faster and more frequent'), 1.8, '#ff6b6b');
   }
   switch (z.state) {
     case 'chase':
@@ -1705,7 +1817,8 @@ function updateZombies(dt) {
     if (z.appearT > 0) { z.appearT -= dt; continue; } // çağrılan yaratık beliriyor
     if (z.type !== 'minion' && z.hp < z.maxHp * 0.6 && Math.random() < dt * C.effects.dripRate) addBloodDrip(z.x + rand(-6, 6), z.y + rand(-3, 2));
     if (z.frozen) { z.vx = z.vy = 0; z.kbx = z.kby = 0; continue; } // infaz ediliyor
-    const override = z.type === 'boss' ? updateBoss(z, dt) : null;
+    if (zombieStatus(z, dt)) continue; // yanma, donma (js/enemies.js)
+    const override = z.type === 'boss' ? updateBoss(z, dt) : zombieBrain(z, dt);
     if (override) { z.vx = override.vx; z.vy = override.vy; }
     else {
       z.think -= dt;
@@ -1720,11 +1833,11 @@ function updateZombies(dt) {
       if (z.unstuck > 0) { // takıldıysa engelin kenarı boyunca yana kay
         z.unstuck -= dt; dx = Math.cos(z.unstuckA); dy = Math.sin(z.unstuckA); d = 1;
       }
-      let spd = z.speed;
-      if (z.type === 'boss') spd *= (z.enraged ? 1.25 : 1) * (z.state === 'recover' ? 0.35 : 1);
+      let spd = z.speed * zombieSpeedMul(z);
+      if (z.boss) spd *= (z.enraged ? 1.25 : 1) * (z.state === 'recover' ? 0.35 : 1);
       // agresiflik: oyuncuya yakın normal/koşucu zombiler kısa süre hızlanıp atılır
       let turn = z.turn;
-      if (z.type === 'normal' || z.type === 'runner') {
+      if (z.type === 'normal' || z.type === 'runner' || z.type === 'crawler') {
         const L = C.zombies.lunge;
         z.lungeCd = (z.lungeCd ?? rand(0, 1.5)) - dt;
         if (z.lunge > 0) { z.lunge -= dt; spd *= L.speedMul; turn *= 2; }
@@ -1736,10 +1849,10 @@ function updateZombies(dt) {
     }
     z.x += (z.vx + z.kbx) * dt; z.y += (z.vy + z.kby) * dt;
     const kd = Math.exp(-9 * dt); z.kbx *= kd; z.kby *= kd;
-    const hit = resolveStatic(z);
-    resolveBarrels(z);
+    const hit = z.type === 'ghost' ? false : resolveStatic(z); // hayaletler engellerden geçer
+    if (z.type !== 'ghost') resolveBarrels(z);
     clampBounds(z);
-    if (hit && z.state === 'dash') { z.state = 'recover'; z.timer = C.zombies.boss.recoverTime; shake = Math.max(shake, 7); }
+    if (hit && z.state === 'dash') { z.state = 'recover'; z.timer = z.dashP ? z.dashP.recover : C.zombies.boss.recoverTime; shake = Math.max(shake, 7); }
     // Takılma kontrolü: yarım saniyede 10 px'ten az ilerleyen zombi yana kayar; uzun süre takılırsa ekran dışında yeniden doğar
     z.chkT = (z.chkT || 0) + dt;
     if (z.chkT >= 0.5) {
@@ -1751,7 +1864,7 @@ function updateZombies(dt) {
       // ilerleme kontrolü: oyuncuya uzun süre yaklaşamayan (engel arkasında salınan) zombi kenarda yeniden doğar
       const pd = Math.hypot(p.x - z.x, p.y - z.y);
       if (pd < (z.bestD ?? 1e9) - 25) { z.bestD = pd; z.noProgT = 0; } else z.noProgT = (z.noProgT || 0) + 0.5;
-      if (z.type !== 'boss' && pd > 250 && ((z.stuckT > 8 && offScreen) || (z.noProgT > 10 && offScreen) || z.noProgT > 14)) {
+      if (!z.boss && pd > 250 && ((z.stuckT > 8 && offScreen) || (z.noProgT > 10 && offScreen) || z.noProgT > 14)) {
         if (!offScreen) for (let i = 0; i < 6; i++) addParticle({ x: z.x, y: z.y - 20, vx: rand(-60, 60), vy: rand(-80, 0), life: 0.6, max: 0.6, size: 8, grow: 20, color: '#3a3a3a', drag: 3, kind: 3 });
         const sp = findSpawnPoint(z.r); z.x = sp.x; z.y = sp.y; z.stuckT = 0; z.noProgT = 0; z.bestD = undefined; z.think = 0;
       }
@@ -1794,12 +1907,14 @@ function separateZombies() {
         damagePlayer(z.damage * (z.state === 'dash' ? 1.5 : 1), z.x, z.y);
       }
     }
-    resolveStatic(z); resolveBarrels(z); clampBounds(z);
+    if (z.type !== 'ghost') { resolveStatic(z); resolveBarrels(z); }
+    clampBounds(z);
   }
 }
 
 function hitZombie(z, dmg, dirx, diry, kbMul, isCrit, hx, hy) {
   if (z.dead) return;
+  dmg = modifyHit(z, dmg, dirx, diry, kbMul); // kalkan, yakıcı/dondurucu mermi, öfke, üç kat hasar (js/arsenal.js)
   z.hp -= dmg; z.hitFlash = 0.09;
   z.lastDx = dirx; z.lastDy = diry; // ölünce kan izi bu yöne uzar
   const kb = C.player.baseKnockback * kbMul / z.mass;
@@ -1814,11 +1929,11 @@ function killZombie(z, opts = {}) {
   if (z.dead) return;
   z.dead = true;
   comboKill();
-  score += Math.round(z.score * comboMult()); kills++; // kombo skor çarpanı
-  const big = z.type === 'boss' ? 4 : z.type === 'tank' ? 1.6 : 1;
-  Sound.play(z.type === 'boss' ? 'bossDeath' : 'death', z.type === 'boss' ? 0 : 0.06);
+  score += Math.round(z.score * comboMult() * D().score); kills++; killRewards(z, opts); // kombo skor çarpanı
+  const big = z.boss ? 4 : z.type === 'tank' || z.elite ? 1.6 : 1;
+  Sound.play(z.boss ? 'bossDeath' : 'death', z.boss ? 0 : 0.06);
   const zh = zombieHitbox(z, _hb2), hx = zh.x, hy = zh.y;
-  const spirit = (z.type === 'minion' && minionReady()) || (z.type === 'boss' && bossReady()); // gölge varlıklar kan bırakmaz
+  const spirit = (z.type === 'minion' && minionReady()) || (z.type === 'boss' && bossReady()) || z.type === 'king' || z.type === 'ghost'; // gölge varlıklar kan bırakmaz
   if (spirit) {
     if (z.type === 'minion') addFx(MINION_ANIM.death, z.x, z.y, 0.4, C.sprites.minion, z.face, MINION_FOOT);
     for (let i = 0; i < 8 * big; i++) { const a = rand(0, TAU), sp = rand(60, 200); addParticle({ x: hx, y: hy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 0.8, max: 0.8, size: rand(4, 9) * Math.sqrt(big), grow: 20, color: '#1c1822', drag: 3, kind: 3 }); }
@@ -1830,6 +1945,7 @@ function killZombie(z, opts = {}) {
   if (!spirit) addBloodSplat(z.x, z.y, z.lastDx || 0, z.lastDy || 0, z.r / 16 * (opts.glory ? 1.6 : 1)); // yerde kalan, yavaşça kaybolan kan izi
   if (!spirit) spawnGibs(hx, hy, Math.round(C.feel.gibs * big * (opts.glory ? 2 : 1)), Math.sqrt(big) * (opts.glory ? 1.3 : 1)); // parçalara ayrılır
   dropAmmo(z);
+  zombieDeath(z); // patlayan, bölünen (js/enemies.js)
   if (z.type === 'tank') addHitStop(0.035);
   const ke = player.stats.killExplode;
   if (ke > 0) queueExplosion(z.x, z.y - 12, { radius: C.feel.killExplosionRadius * (1 + 0.25 * (ke - 1)), damage: C.feel.killExplosionDamage * ke * player.stats.damageMult, type: 'kill', shake: 4, kb: 3 }, 0.06);
@@ -1837,16 +1953,19 @@ function killZombie(z, opts = {}) {
     healPlayer(player.stats.lifesteal);
     if (Math.random() < 0.35) addText(player.x + rand(-10, 10), player.y - 28, '+' + player.stats.lifesteal, '#69db7c', 14, 0.6);
   }
-  if (z.type === 'boss') {
-    shake = 26; wave.boss = null; addHitStop(0.06);
+  if (z.boss) {
+    shake = 26; addHitStop(0.06);
     // büyük patlama zinciri + ölüm animasyonu + kısa ağır çekim
-    if (bossReady()) addFx(BOSS_ANIM.death, z.x, z.y, 1.8, C.sprites.bossSheet, z.face, BOSS_FOOT);
+    if (z.type === 'king' && imgOk(IMG.kDeath)) addFx(KING_ANIM.death, z.x, z.y, 1.8, C.sprites.king, z.face, BOSS_FOOT);
+    else if (z.type === 'boss' && bossReady()) addFx(BOSS_ANIM.death, z.x, z.y, 1.8, C.sprites.bossSheet, z.face, BOSS_FOOT);
     for (let i = 0; i < 6; i++) queueExplosion(z.x + rand(-90, 90), z.y - rand(10, 130), { radius: 150, damage: 60, type: i === 0 ? 'barrel' : 'rocket', shake: 22, kb: 6 }, 0.05 + i * 0.14);
     slowmoT = C.zombies.boss.slowmoTime;
     Sound.play('boom', 0); Sound.synth('explosion', 'boss');
     addLight(z.x, z.y - 60, 500, 0.8);
     addParticle({ x: z.x, y: z.y, vx: 0, vy: 0, life: 0.9, max: 0.9, size: 30, grow: 600, color: '#ff6b6b', drag: 0, kind: 2 });
-    showBanner('AZRAİL YENİLDİ!', '+' + z.score + ' puan', 2.2, '#ffd43b');
+    if (!wave.boss) clearHazards(); // düşen boss'un saldırıları da biter
+    showBanner(bossName(z.type) + L(' YENİLDİ!', ' DEFEATED!'), '+' + z.score + L(' puan', ' points'), 2.2, '#ffd43b');
+    bossKilled(z); // js/story.js
   }
 }
 
@@ -1886,7 +2005,7 @@ const HB_PLAYER = [-0.2, -7.6, 6.36];  // Player1-3 gövdesi, silah hariç (sola
 function zombieHitbox(z, out = {}) {
   if (!imgOk(IMG.zpack)) { out.x = z.x; out.y = z.y; out.r = z.r; return out; } // yedek çizim: ayak dairesi
   const sp = zombieSprite(z), a = zombieAnim(z);
-  const hb = (z.type === 'boss' && bossReady()) ? HB_BOSS : (z.type === 'minion' && minionReady()) ? HB_MINION : (z.type === 'runner' || z.type === 'minion') ? HB_RUNNER : HB_ZPACK[z.sprite];
+  const hb = customHitbox(z) || ((z.type === 'boss' && bossReady()) ? HB_BOSS : (z.type === 'minion' && minionReady()) ? HB_MINION : (z.type === 'runner' || z.type === 'minion') ? HB_RUNNER : HB_ZPACK[z.sprite]);
   out.x = z.x + z.face * hb[0] * sp.s;
   out.y = z.y - a.bob + hb[1] * sp.s * a.sy;
   out.r = hb[2] * sp.s * C.hitbox.scale;
@@ -1922,7 +2041,7 @@ function updateBullets(dt) {
     if (!dead && segmentHitsObstacle(px, py, b.x, b.y)) {
       dead = true;
       if (rocket) boomAt = [px, py];
-      else for (let k = 0; k < 3; k++) addParticle({ x: b.x, y: b.y, vx: -b.vx * rand(0.1, 0.3) + rand(-80, 80), vy: -b.vy * rand(0.1, 0.3) + rand(-80, 80), life: 0.2, max: 0.2, size: 2, color: '#ffe8a3', drag: 6, kind: 1 });
+      else if (b.kind !== 'flame') for (let k = 0; k < 3; k++) addParticle({ x: b.x, y: b.y, vx: -b.vx * rand(0.1, 0.3) + rand(-80, 80), vy: -b.vy * rand(0.1, 0.3) + rand(-80, 80), life: 0.2, max: 0.2, size: 2, color: '#ffe8a3', drag: 6, kind: 1 });
     }
     if (!dead) { // patlayıcı varile isabet
       const br = hitBarrel(ox, oy, b.x, b.y, b.size);
@@ -1946,7 +2065,8 @@ function updateBullets(dt) {
             hitZombie(z, b.dmg, dx, dy, (b.kb ?? 1) * player.stats.knockback, b.crit, b.x, b.y);
             if (b.kind === 'sniper') addHitStop(C.weapons.sniper.hitstop);
           }
-          if (player.stats.explosive > 0) explode(b.x, b.y, b.dmg, z);
+          if (b.kind === 'flame') igniteZombie(z, C.weapons.flame.burn * player.stats.damageMult, C.weapons.flame.burnTime);
+          else if (player.stats.explosive > 0) explode(b.x, b.y, b.dmg, z);
           if (b.hits.length > b.pierce) { dead = true; break; }
         }
       }
@@ -2061,34 +2181,18 @@ function updateEffects(dt) {
 /* =====================================================================
    Dalga sistemi
    ===================================================================== */
-function buildQueue(n) {
-  const WV = C.waves, count = WV.counts[Math.min(n, WV.counts.length) - 1], q = [];
-  for (let i = 0; i < count; i++) {
-    const r = Math.random(); let acc = 0, type = 'normal';
-    if (n >= WV.tankFromWave) { acc += WV.tankChance; if (r < acc) type = 'tank'; }
-    if (type === 'normal' && n >= WV.runnerFromWave) { acc += WV.runnerChance; if (r < acc) type = 'runner'; }
-    q.push(type);
-  }
-  if (n === WV.total) q.splice(Math.floor(q.length * WV.bossSpawnAt), 0, 'boss');
-  return q;
-}
-function startWave(n) {
-  wave.num = n; wave.queue = buildQueue(n); wave.active = true; wave.cleared = false;
-  wave.startDelay = C.waves.startDelay; wave.spawnTimer = 0; wave.boss = null;
-  if (world.barrels.length < C.barrels.count) spawnBarrels(Math.min(6, C.barrels.count - world.barrels.length)); // patlayan variller yenilenir
-  let sub = '';
-  if (n === C.waves.total) sub = 'SON DALGA — AZRAİL YAKLAŞIYOR!';
-  else if (n === C.waves.tankFromWave) sub = 'Dikkat: Tank zombiler geliyor!';
-  else if (n === C.waves.runnerFromWave) sub = 'Dikkat: Koşucu zombiler geliyor!';
-  else if (n === 1) sub = 'Hayatta kal!';
-  showBanner('DALGA ' + n, sub, 2.4, n === C.waves.total ? '#ff6b6b' : '#ffffff');
-  Sound.play('wave');
-}
+// buildQueue(), startWave(): js/modes.js (dalga planı moda göre değişir)
 function remainingZombies() { return wave.queue.length + zombies.length; }
 
 // Ekran dışında, harita kenarında bir doğma noktası bul
 function findSpawnPoint(r) {
   const m = 45, halfW = W / 2 / viewScale + 80, halfH = H / 2 / viewScale + 80;
+  if (game.mode !== 'classic') for (let t = 0; t < 30; t++) { // hızlı tempo: ekranın hemen dışından gelirler
+    const out = rand(0, 220), vert = Math.random() < halfH / (halfW + halfH), s = Math.random() < 0.5 ? -1 : 1;
+    const x = vert ? camX + s * (halfW + out) : camX + rand(-halfW, halfW), y = vert ? camY + rand(-halfH, halfH) : camY + s * (halfH + out);
+    if (x < m || y < m || x > WW - m || y > WH - m || pointInObstacles(x, y, r + 4)) continue;
+    return { x, y };
+  }
   for (let t = 0; t < 40; t++) {
     const side = randInt(0, 3); let x, y;
     if (side === 0) { x = rand(m, WW - m); y = m; }
@@ -2110,20 +2214,22 @@ function updateWaves(dt) {
     if (wave.startDelay > 0) { wave.startDelay -= dt; return; }
     wave.spawnTimer -= dt;
     if (wave.queue.length && wave.spawnTimer <= 0 && zombies.length < C.waves.maxAlive && player.alive) {
-      const n = wave.num, tt = (n - 1) / Math.max(1, C.waves.total - 1);
-      const interval = lerp(C.waves.spawnIntervalFirst, C.waves.spawnIntervalLast, tt);
-      if (wave.queue[0] === 'boss') {
-        wave.queue.shift();
-        const sp = findSpawnPoint(C.zombies.boss.radius);
-        spawnZombie('boss', sp.x, sp.y);
-        showBanner('AZRAİL GELDİ!', 'Kırmızı alandan kaç, tırpanına yaklaşma!', 2.6, '#ff6b6b');
+      const n = wave.num, tt = spawnProgress(n);
+      const interval = lerp(C.waves.spawnIntervalFirst, C.waves.spawnIntervalLast, tt) * (M().pace || PACE);
+      if (isBossType(wave.queue[0])) {
+        const type = wave.queue.shift(), sp = findSpawnPoint(C.zombies[type].radius);
+        const bz = spawnZombie(type, sp.x, sp.y), left = wave.resumeHp && wave.resumeHp[type]; // kayıttan devam: boss kalan canıyla gelir
+        if (left > 0) { bz.hp = bz.maxHp * left; delete wave.resumeHp[type]; }
+        const names = wave.bosses.filter(b => !b.dead).map(b => bossName(b.type));
+        showBanner(names.join(L(' VE ', ' AND ')) + L(' GELDİ!', names.length > 1 ? ' HAVE ARRIVED!' : ' HAS ARRIVED!'), BOSS_INFO[type].hint(), 2.6, '#ff6b6b');
         shake = 12;
+        if (bossArrived(type)) { wave.spawnTimer = interval * 3; return; }
         wave.spawnTimer = interval * 3;
       } else {
         let group = Math.min(wave.queue.length, randInt(1, 1 + Math.floor(n / 3)), C.waves.maxAlive - zombies.length);
         const sp = findSpawnPoint(28);
         let spawned = 0;
-        while (spawned < group && wave.queue.length && wave.queue[0] !== 'boss') {
+        while (spawned < group && wave.queue.length && !isBossType(wave.queue[0])) {
           const type = wave.queue.shift();
           let x = clamp(sp.x + rand(-60, 60), 30, WW - 30), y = clamp(sp.y + rand(-60, 60), 30, WH - 30);
           if (pointInObstacles(x, y, C.zombies[type].radius)) { x = sp.x; y = sp.y; }
@@ -2133,20 +2239,26 @@ function updateWaves(dt) {
         wave.spawnTimer = interval * Math.max(1, spawned) * rand(0.75, 1.25);
       }
     }
+    if (M().waveTime && player.alive) { // süreli mod: dalga saatle biter, zombiler kalır
+      game.waveClock -= dt;
+      if (!wave.queue.length) wave.queue.push(...buildQueue(wave.num).filter(t => !isBossType(t)));
+      if (game.waveClock <= 0) wave.queue.length = 0;
+    }
     // boss ölümünde ağır çekim ve patlama zinciri bitmeden dalga tamamlanmasın
-    if (!wave.queue.length && zombies.length === 0 && player.alive && slowmoT <= 0 && explosionQueue.length === 0) {
-      wave.active = false; wave.cleared = true; wave.clearTimer = C.waves.betweenWaveDelay;
-      const bonus = C.waves.clearBonus * wave.num;
-      score += bonus;
+    if (!wave.queue.length && (zombies.length === 0 || M().waveTime) && player.alive && slowmoT <= 0 && explosionQueue.length === 0) {
+      wave.active = false; wave.cleared = true; wave.clearTimer = waveWait(C.waves.betweenWaveDelay);
+      const bonus = Math.round(C.waves.clearBonus * wave.num * D().score);
+      score += bonus; addCoins(10 + 2 * Math.min(wave.num, 20)); clearHazards();
+      if (game.mode === 'endless' && wave.num >= 15) achieve('endless15');
       healPlayer(C.waves.healOnWaveClear);
       Sound.play('clear');
-      showBanner('DALGA ' + wave.num + ' TAMAMLANDI!', '+' + bonus + ' bonus puan', C.waves.betweenWaveDelay + 0.3, '#69db7c');
+      showBanner(L(`DALGA ${wave.num} TAMAMLANDI!`, `WAVE ${wave.num} CLEARED!`), '+' + bonus + L(' bonus puan', ' bonus points'), waveWait(C.waves.betweenWaveDelay) + 0.3, '#69db7c');
     }
   } else if (wave.cleared) {
     wave.clearTimer -= dt;
     if (wave.clearTimer <= 0) {
       wave.cleared = false;
-      if (wave.num >= C.waves.total) winGame(); else openUpgrade(false);
+      afterWave(); // js/story.js
     }
   }
 }
@@ -2217,7 +2329,7 @@ function drawWeapon(p, tint) {
   ctx.restore();
 }
 function drawWeaponIcon(w, cx, cy, maxW, maxH, alpha = 1) {
-  if (!wReady(w)) { hudText(C.weapons[w].name, cx, cy, 11, '#fff', 'center'); return; }
+  if (!wReady(w)) { hudText(weaponName(w), cx, cy, 11, '#fff', 'center'); return; }
   const ws = WSPR[w], [ix, iy, iw, ih] = ws.icon, k = Math.min(maxW / iw, maxH / ih);
   ctx.save(); ctx.globalAlpha = alpha;
   ctx.drawImage(IMG[ws.shoot[0]], ix, iy, iw, ih, cx - iw * k / 2, cy - ih * k / 2, iw * k, ih * k);
@@ -2229,11 +2341,12 @@ const totalAmmo = (p, w) => p.mag[w] + p.ammo[w];
 function setWeapon(w) {
   const p = player;
   if (!p || !p.alive || p.weapon === w || !C.weapons[w]) return;
+  if (!p.owned[w]) { addText(p.x, p.y - 72, L('KİLİTLİ: ', 'LOCKED: ') + UP(weaponName(w)), '#adb5bd', 14, 0.8); return; } // pazardan alınır
   if (totalAmmo(p, w) <= 0) { noAmmo(w); return; }
   p.weapon = w; p.reload = null; p.shootAnim = null;
   p.switchT = C.weaponAnim.switchTime; p.fireCd = Math.max(p.fireCd, C.weaponAnim.switchTime * 0.6);
   Sound.play('click', 0.02); Sound.synth('switch');
-  addText(p.x, p.y - 72, C.weapons[w].name.toLocaleUpperCase('tr-TR'), '#ffe8a3', 15, 0.7);
+  addText(p.x, p.y - 72, UP(weaponName(w)), '#ffe8a3', 15, 0.7);
 }
 function cycleWeapon(dir) {
   const p = player;
@@ -2241,13 +2354,13 @@ function cycleWeapon(dir) {
   let i = WEAPON_ORDER.indexOf(p.weapon);
   for (let k = 0; k < WEAPON_ORDER.length; k++) {
     i = (i + dir + WEAPON_ORDER.length) % WEAPON_ORDER.length;
-    if (totalAmmo(p, WEAPON_ORDER[i]) > 0) { setWeapon(WEAPON_ORDER[i]); return; }
+    if (p.owned[WEAPON_ORDER[i]] && totalAmmo(p, WEAPON_ORDER[i]) > 0) { setWeapon(WEAPON_ORDER[i]); return; }
   }
 }
 function noAmmo(w) {
   const p = player;
   if (performance.now() - (p.noAmmoAt || 0) > 600) {
-    addText(p.x, p.y - 72, 'MERMİ YOK: ' + C.weapons[w].name.toLocaleUpperCase('tr-TR'), '#ff6b6b', 14, 0.8);
+    addText(p.x, p.y - 72, L('MERMİ YOK: ', 'NO AMMO: ') + UP(weaponName(w)), '#ff6b6b', 14, 0.8);
     Sound.synth('empty'); p.noAmmoAt = performance.now();
   }
 }
@@ -2272,7 +2385,7 @@ function updateWeapon(dt) {
     }
   }
 }
-function fireRate(p) { return C.weapons[p.weapon].fireRate * p.stats.fireRateMult; }
+function fireRate(p) { return C.weapons[p.weapon].fireRate * p.stats.fireRateMult * (p.rageT > 0 ? C.rage.fireRate : 1); }
 function fireWeapon() {
   const p = player, w = p.weapon;
   if (p.reload || p.switchT > 0) return false;
@@ -2281,8 +2394,10 @@ function fireWeapon() {
     else if (w !== 'pistol') { noAmmo(w); setWeapon('pistol'); }
     return false;
   }
-  p.mag[w]--;
+  if (!freeAmmo()) p.mag[w]--; // öfke sırasında mermi harcanmaz
   if (w === 'shotgun') shootShotgun();
+  else if (w === 'flame') shootFlame();
+  else if (w === 'tesla') shootTesla();
   else if (w === 'rocket') shootRocket();
   else shootGun(w);
   if (WSPR[w]) p.shootAnim = { t: 0, dur: Math.min(WSPR[w].shoot[3] / C.weaponAnim.shootFps, 1 / fireRate(p)) };
@@ -2315,10 +2430,10 @@ function shootGun(w) {
     for (let j = 0; j < par; j++) {
       const off = (j - (par - 1) / 2) * 9, crit = Math.random() < s.crit;
       bullets.push({
-        kind: w === 'sniper' ? 'sniper' : w === 'rifle' ? 'rifle' : 'bullet',
+        kind: w === 'sniper' ? 'sniper' : pistol ? 'bullet' : 'rifle',
         x: mz.x - sa * off, y: mz.y + ca * off, vx: c * speed, vy: sn * speed, speed, life,
         dmg: Wc.damage * s.damageMult * (crit ? C.player.critMultiplier : 1), kb: Wc.knockback,
-        crit, pierce: (Wc.pierce || 0) + (pistol || w === 'rifle' ? s.pierce : 0), hits: [], size: w === 'sniper' ? 5 : crit ? 4 : 3,
+        crit, pierce: (Wc.pierce || 0) + (w === 'sniper' ? 0 : s.pierce), hits: [], size: w === 'sniper' ? 5 : crit ? 4 : 3,
         fromX: p.x, fromY: p.y - 20, // ilk karede çarpışma oyuncunun gövdesinden (yapışık zombiler de vurulur)
       });
     }
@@ -2370,10 +2485,11 @@ const PICKUP_LOOK = {
   sniper:  { glow: '90,170,255',  box: '#2a4a6b', top: '#3f6a94', label: 'NİŞANCI' },
 };
 function dropAmmo(z) {
-  const A = C.ammo, chance = z.type === 'boss' ? 1 : z.type === 'tank' ? A.tankDropChance : z.type === 'minion' ? A.dropChance * 0.5 : A.dropChance;
+  const A = C.ammo, chance = z.boss ? 1 : z.type === 'tank' ? A.tankDropChance : z.type === 'minion' ? A.dropChance * 0.5 : A.dropChance;
   if (Math.random() >= chance) return;
-  let r = Math.random() * Object.values(A.shares).reduce((a, b) => a + b, 0), type = 'shotgun';
-  for (const [k, v] of Object.entries(A.shares)) { r -= v; if (r <= 0) { type = k; break; } }
+  const shares = Object.entries(A.shares).filter(([k]) => player.owned[k]); // sadece sahip olunan silahlar
+  let r = Math.random() * shares.reduce((a, b) => a + b[1], 0), type = 'shotgun';
+  for (const [k, v] of shares) { r -= v; if (r <= 0) { type = k; break; } }
   pickups.push({ type, x: z.x, y: z.y, life: A.life, t: rand(0, 6), vx: rand(-80, 80), vy: rand(-80, 80) });
 }
 function updatePickups(dt) {
@@ -2388,7 +2504,7 @@ function updatePickups(dt) {
       if (d < A.pickRadius) {
         const Wc = C.weapons[k.type], before = p.ammo[k.type];
         p.ammo[k.type] = Math.min(Wc.reserveMax, p.ammo[k.type] + Wc.pickup);
-        addText(p.x, p.y - 62, `+${p.ammo[k.type] - before} ${PICKUP_LOOK[k.type].label}`, '#' + PICKUP_LOOK[k.type].glow.split(',').map(v => (+v).toString(16).padStart(2, '0')).join(''), 15, 0.8);
+        addText(p.x, p.y - 62, `+${p.ammo[k.type] - before} ${pickupLabel(k.type)}`, '#' + PICKUP_LOOK[k.type].glow.split(',').map(v => (+v).toString(16).padStart(2, '0')).join(''), 15, 0.8);
         Sound.synth('pickup');
         pickups.splice(i, 1); continue;
       }
@@ -2411,6 +2527,7 @@ function drawPickups() {
     if (k.type === 'shotgun') for (let i = 0; i < 4; i++) { ctx.fillStyle = '#d9483b'; ctx.fillRect(x + (2 + i * 3) * s, y + 3 * s, 2 * s, 4 * s); ctx.fillStyle = '#e0b04a'; ctx.fillRect(x + (2 + i * 3) * s, y + 7 * s, 2 * s, 2 * s); }
     else if (k.type === 'rocket') { ctx.fillStyle = '#c9ccd1'; ctx.fillRect(x + 2 * s, y + 4 * s, 8 * s, 2 * s); ctx.fillStyle = '#e03131'; ctx.fillRect(x + 10 * s, y + 3 * s, 2 * s, 4 * s); }
     else if (k.type === 'rifle') for (let i = 0; i < 5; i++) { ctx.fillStyle = '#e0b04a'; ctx.fillRect(x + (2 + i * 2.2) * s, y + 4 * s, 1.4 * s, 4 * s); ctx.fillStyle = '#b07d0b'; ctx.fillRect(x + (2 + i * 2.2) * s, y + 3 * s, 1.4 * s, 1 * s); }
+    else if (k.type === 'flame' || k.type === 'tesla') { ctx.fillStyle = `rgb(${L.glow})`; ctx.fillRect(x + 4 * s, y + 3 * s, 6 * s, 6 * s); ctx.fillStyle = '#fff'; ctx.fillRect(x + 5 * s, y + 4 * s, 2 * s, 2 * s); }
     else { ctx.fillStyle = '#e0b04a'; ctx.fillRect(x + 2 * s, y + 4 * s, 9 * s, 1.5 * s); ctx.fillRect(x + 2 * s, y + 7 * s, 9 * s, 1.5 * s); ctx.fillStyle = '#adb5bd'; ctx.fillRect(x + 11 * s, y + 4 * s, 1.5 * s, 1.5 * s); ctx.fillRect(x + 11 * s, y + 7 * s, 1.5 * s, 1.5 * s); }
   }
 }
@@ -2420,9 +2537,11 @@ function touchButtons() {
   const Wr = W - safe.right, Hb = H - safe.bottom;
   return [
     { id: 'dash', x: Wr - 178, y: Hb - 48, r: 30, label: 'DASH' },
-    { id: 'reload', x: Wr - 214, y: Hb - 128, r: 26, label: 'ŞARJ' },
-    { id: 'glory', x: Wr - 150, y: Hb - 178, r: 30, label: 'İNFAZ' },
-    { id: 'weapon', x: Wr - 46, y: Hb - 205, r: 30, label: 'SİLAH' },
+    { id: 'reload', x: Wr - 214, y: Hb - 128, r: 26, label: L('ŞARJ', 'LOAD') },
+    { id: 'glory', x: Wr - 150, y: Hb - 178, r: 30, label: L('İNFAZ', 'KILL') },
+    { id: 'weapon', x: Wr - 46, y: Hb - 205, r: 30, label: L('SİLAH', 'GUN') },
+    { id: 'grenade', x: Wr - 100, y: Hb - 236, r: 25, label: L('BOMBA', 'BOMB') },
+    { id: 'rage', x: Wr - 222, y: Hb - 196, r: 27, label: L('ÖFKE', 'RAGE') },
   ];
 }
 function touchButtonAt(x, y) {
@@ -2434,24 +2553,29 @@ function pressTouchButton(id) {
   else if (id === 'weapon') cycleWeapon(1);
   else if (id === 'reload') startReload();
   else if (id === 'glory') tryGlory();
+  else if (id === 'grenade') throwGrenade();
+  else if (id === 'rage') tryRage();
 }
 function drawTouchButtons() {
   if (!input.touchMode || state !== 'playing' || !player) return;
   const p = player;
   for (const b of touchButtons()) {
     let active = true, ratio = 1;
-    if (b.id === 'dash') { ratio = 1 - clamp(p.dashCd / C.dash.cooldown, 0, 1); active = ratio >= 1; }
+    if (b.id === 'dash') { ratio = 1 - clamp(p.dashCd / dashCooldown(p), 0, 1); active = ratio >= 1; }
     if (b.id === 'glory') active = !!gloryTarget;
     if (b.id === 'reload') { active = !p.reload && p.mag[p.weapon] < C.weapons[p.weapon].mag && p.ammo[p.weapon] > 0; if (p.reload) ratio = p.reload.t / p.reload.dur; }
-    ctx.fillStyle = active ? (b.id === 'glory' ? 'rgba(255,146,43,0.85)' : 'rgba(0,0,0,0.45)') : 'rgba(0,0,0,0.25)';
+    if (b.id === 'grenade') active = p.grenades > 0;
+    if (b.id === 'rage') { ratio = p.rageT > 0 ? p.rageT / C.rage.time : p.rage / C.rage.max; active = p.rage >= C.rage.max; }
+    ctx.fillStyle = active ? (b.id === 'glory' || b.id === 'rage' ? 'rgba(255,146,43,0.85)' : 'rgba(0,0,0,0.45)') : 'rgba(0,0,0,0.25)';
     ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, TAU); ctx.fill();
     ctx.strokeStyle = '#000'; ctx.lineWidth = 5; ctx.stroke();
     ctx.strokeStyle = active ? '#fff' : 'rgba(255,255,255,0.35)'; ctx.lineWidth = 2.5; ctx.stroke();
-    if ((b.id === 'dash' || b.id === 'reload') && ratio < 1) { ctx.strokeStyle = b.id === 'dash' ? '#4dd2ff' : '#ffd43b'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(b.x, b.y, b.r - 4, -Math.PI / 2, -Math.PI / 2 + TAU * ratio); ctx.stroke(); }
+    if ((b.id === 'dash' || b.id === 'reload' || b.id === 'rage') && ratio < 1) { ctx.strokeStyle = b.id === 'dash' ? '#4dd2ff' : b.id === 'rage' ? '#ff3b3b' : '#ffd43b'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(b.x, b.y, b.r - 4, -Math.PI / 2, -Math.PI / 2 + TAU * ratio); ctx.stroke(); }
     if (b.id === 'weapon') {
       drawWeaponIcon(p.weapon, b.x, b.y - 5, b.r * 1.6, b.r * 0.7);
       hudText(String(p.mag[p.weapon]), b.x, b.y + 15, 12, p.mag[p.weapon] ? '#ffd43b' : '#ff6b6b', 'center');
-    } else hudText(b.label, b.x, b.y + 1, b.id === 'dash' ? 12 : 11, active ? '#fff' : 'rgba(255,255,255,0.5)', 'center');
+    } else if (b.id === 'grenade') { ctx.drawImage(getPixelIcon('grenadier'), b.x - 13, b.y - 17, 26, 26); hudText('x' + p.grenades, b.x, b.y + 14, 12, active ? '#ffd43b' : '#ff6b6b', 'center'); }
+    else hudText(b.label, b.x, b.y + 1, b.id === 'dash' ? 12 : 11, active ? '#fff' : 'rgba(255,255,255,0.5)', 'center');
   }
 }
 
@@ -2460,12 +2584,12 @@ function drawWeaponHUD() {
   const p = player, w = p.weapon, Wc = C.weapons[w], narrow = W < 640, touch = input.touchMode;
   const pw = narrow ? 178 : 236, ph = narrow ? 66 : 80;
   const x = Math.round(W - 12 - safe.right - pw);
-  const y = Math.round(touch ? H - safe.bottom - 250 - ph : H - 22 - safe.bottom - ph);
+  const y = Math.round(touch ? H - safe.bottom - 272 - ph : H - 22 - safe.bottom - ph);
   drawNine(IMG.panel, x, y, pw, ph, 7, 2);
   // silah ikonu (değiştirirken aşağıdan kayarak gelir)
   const sw = p.switchT > 0 ? p.switchT / C.weaponAnim.switchTime : 0;
   drawWeaponIcon(w, x + pw * 0.34, y + ph * 0.5 + sw * 14, pw * 0.5, ph * 0.5, 1 - sw * 0.6);
-  hudText(Wc.name.toLocaleUpperCase('tr-TR'), x + 12, y + 12, narrow ? 9 : 10, '#ced4da', 'left', 800);
+  hudText(UP(weaponName(w)), x + 12, y + 12, narrow ? 9 : 10, '#ced4da', 'left', 800);
   // şarjör / yedek
   const mag = p.mag[w], res = p.ammo[w];
   hudText(String(mag), x + pw - 46, y + ph * 0.52, narrow ? 24 : 30, mag === 0 ? '#ff6b6b' : '#ffd43b', 'right');
@@ -2475,22 +2599,22 @@ function drawWeaponHUD() {
     const r = clamp(p.reload.t / p.reload.dur, 0, 1), bw = pw - 24, by = y + ph - 14;
     ctx.fillStyle = '#000'; ctx.fillRect(x + 12, by, bw, 7);
     ctx.fillStyle = '#ffd43b'; ctx.fillRect(x + 13, by + 1, (bw - 2) * r, 5);
-    hudText('ŞARJ EDİLİYOR', x + pw - 12, y + 12, narrow ? 9 : 10, '#ffe8a3', 'right', 800);
-  } else if (mag === 0 && res > 0 && Math.floor(performance.now() / 300) % 2 === 0) hudText(touch ? 'ŞARJ!' : '[R] ŞARJ ET', x + pw / 2, y + ph - 10, 10, '#ff8787', 'center', 800);
-  // silah yuvaları (1-5)
+    hudText(L('ŞARJ EDİLİYOR', 'RELOADING'), x + pw - 12, y + 12, narrow ? 9 : 10, '#ffe8a3', 'right', 800);
+  } else if (mag === 0 && res > 0 && Math.floor(performance.now() / 300) % 2 === 0) hudText(touch ? L('ŞARJ!', 'RELOAD!') : L('[R] ŞARJ ET', '[R] RELOAD'), x + pw / 2, y + ph - 10, 10, '#ff8787', 'center', 800);
+  // silah yuvaları (1-9)
   if (!touch) {
     const sz = 20, gap = 4, total = WEAPON_ORDER.length * (sz + gap) - gap;
     WEAPON_ORDER.forEach((k, i) => {
-      const sx = x + pw - total + i * (sz + gap), sy = y - sz - 6, sel = k === w, empty = totalAmmo(p, k) <= 0;
+      const sx = x + pw - total + i * (sz + gap), sy = y - sz - 6, sel = k === w, empty = !p.owned[k] || totalAmmo(p, k) <= 0;
       ctx.fillStyle = sel ? '#ffb52e' : empty ? 'rgba(0,0,0,0.35)' : 'rgba(0,0,0,0.6)'; ctx.fillRect(sx, sy, sz, sz);
       ctx.strokeStyle = '#000'; ctx.lineWidth = 2; ctx.strokeRect(sx, sy, sz, sz);
-      hudText(String(i + 1), sx + sz / 2, sy + sz / 2 + 1, 11, sel ? '#000' : empty ? '#6c757d' : '#fff', 'center');
+      hudText(p.owned[k] ? String(i + 1) : '·', sx + sz / 2, sy + sz / 2 + 1, 11, sel ? '#000' : empty ? '#6c757d' : '#fff', 'center');
     });
     // dash
-    const r = 1 - clamp(p.dashCd / C.dash.cooldown, 0, 1);
+    const r = 1 - clamp(p.dashCd / dashCooldown(p), 0, 1);
     ctx.fillStyle = '#000'; ctx.fillRect(x - 1, y + ph + 4, pw + 2, 7);
     ctx.fillStyle = r >= 1 ? '#4dd2ff' : '#2b6b85'; ctx.fillRect(x, y + ph + 5, pw * r, 5);
-    hudText('DASH [SHIFT]', x, y - 16, 10, r >= 1 ? '#4dd2ff' : '#6c8a99', 'left', 800);
+    hudText('DASH [SHIFT]', x, y - 38, 10, r >= 1 ? '#4dd2ff' : '#6c8a99', 'left', 800);
   }
 }
 
@@ -2697,12 +2821,13 @@ function moveInput() {
   if (len > 1) { mx /= len; my /= len; }
   return { mx, my, len };
 }
+const dashCooldown = p => C.dash.cooldown * (1 - 0.2 * p.stats.dashCd);
 function tryDash() {
   const p = player;
   if (state !== 'playing' || !p || !p.alive || p.dashCd > 0 || p.glory) return;
   let { mx, my, len } = moveInput();
   if (len < 0.1) { mx = Math.cos(p.angle); my = Math.sin(p.angle); } else { mx /= len; my /= len; }
-  p.dashT = C.dash.time; p.dashCd = C.dash.cooldown; p.dashDx = mx; p.dashDy = my; p.dashId++;
+  p.dashT = C.dash.time; p.dashCd = dashCooldown(p); p.dashDx = mx; p.dashDy = my; p.dashId++;
   Sound.synth('dash');
   for (let i = 0; i < 5; i++) addParticle({ x: p.x, y: p.y, vx: -mx * rand(60, 160) + rand(-40, 40), vy: -my * rand(60, 160) + rand(-40, 40), life: 0.5, max: 0.5, size: 6, grow: 20, color: '#8a8f96', drag: 4, kind: 3 });
 }
@@ -2741,7 +2866,7 @@ function drawGhosts() {
 let gloryTarget = null;
 function gloryEligible(z) {
   if (z.dead || z.hp <= 0) return false;
-  return z.hp <= z.maxHp * (z.type === 'boss' ? C.glory.bossThreshold : C.glory.threshold);
+  return z.hp <= z.maxHp * (z.boss ? C.glory.bossThreshold : C.glory.threshold);
 }
 function findGloryTarget() {
   const p = player;
@@ -2780,8 +2905,8 @@ function executeGlory(z) {
   p.gloryShield = C.glory.invuln;
   healPlayer(heal);
   const h = zombieHitbox(z, _hz);
-  addText(h.x, h.y - h.r - 20, 'İNFAZ!', '#ff922b', 30, 1.0);
-  addText(p.x, p.y - 60, '+' + heal + ' CAN', '#69db7c', 16, 0.9);
+  addText(h.x, h.y - h.r - 20, L('İNFAZ!', 'EXECUTED!'), '#ff922b', 30, 1.0);
+  addText(p.x, p.y - 60, '+' + heal + L(' CAN', ' HP'), '#69db7c', 16, 0.9);
   addHitStop(C.glory.hitstop); shake = Math.max(shake, C.glory.shake);
   Sound.synth('glory');
   z.frozen = false;
@@ -2795,8 +2920,8 @@ function drawGloryPrompt() {
   if (!input.touchMode) {
     ctx.fillStyle = '#000'; ctx.fillRect(-46, -12, 22, 22); ctx.fillStyle = '#ffd43b'; ctx.fillRect(-44, -10, 18, 18);
     ctx.fillStyle = '#000'; ctx.font = `900 14px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('E', -35, 0);
-    hudText('İNFAZ', 12, 0, 15, '#ff922b', 'center');
-  } else hudText('İNFAZ!', 0, 0, 15, '#ff922b', 'center');
+    hudText(L('İNFAZ', 'EXECUTE'), L(12, 22), 0, 15, '#ff922b', 'center');
+  } else hudText(L('İNFAZ!', 'EXECUTE!'), 0, 0, 15, '#ff922b', 'center');
   ctx.restore();
 }
 
@@ -2837,12 +2962,12 @@ function damageNumber(z, dmg, crit) {
 function drawComboHUD(top) {
   const right = W - 12 - safe.right, narrow = W < 780;
   if (combo.count >= 2) {
-    const x = narrow ? right : right - 168, y = narrow ? top + 116 : top + 82;
+    const x = narrow ? right : right - 168, y = narrow ? top + 132 : top + 112;
     const pulse = 1 + 0.15 * Math.max(0, 1 - (C.combo.window + C.combo.windowPerLevel * player.stats.comboTime - combo.timer) * 4);
     ctx.save(); ctx.translate(x, y); ctx.scale(pulse, pulse);
     hudText('x' + combo.count, 0, 0, narrow ? 24 : 32, combo.count >= 20 ? '#ff2d55' : combo.count >= 10 ? '#ff4d4d' : '#ff922b', 'right');
     ctx.restore();
-    hudText(`KOMBO · SKOR x${comboMult()}`, x, y + (narrow ? 20 : 24), narrow ? 10 : 11, '#ffe8cc', 'right', 800);
+    hudText(L('KOMBO · SKOR x', 'COMBO · SCORE x') + comboMult(), x, y + (narrow ? 20 : 24), narrow ? 10 : 11, '#ffe8cc', 'right', 800);
     const win = C.combo.window + C.combo.windowPerLevel * player.stats.comboTime, bw = narrow ? 90 : 120;
     ctx.fillStyle = '#000'; ctx.fillRect(x - bw - 1, y + (narrow ? 30 : 34), bw + 2, 6);
     ctx.fillStyle = '#ff922b'; ctx.fillRect(x - bw, y + (narrow ? 31 : 35), bw * clamp(combo.timer / win, 0, 1), 4);
@@ -2884,6 +3009,7 @@ const Music = {
       if (typeof s.sfxVol === 'number') this.sfxVol = clamp(s.sfxVol, 0, 1);
       if (typeof s.paused === 'boolean') this.paused = s.paused;
     } catch (e) {}
+    if (this.track >= PLAYLIST.length) this.track = 0; // kısa çalma listesi (web sürümü)
     this.els = [new Audio(), new Audio()];
     for (const el of this.els) { el.preload = 'none'; el.addEventListener('ended', () => { if (el === this.els[this.cur]) this.next(true); }); }
   },
@@ -2919,7 +3045,7 @@ const Music = {
     const M = C.music;
     if (state === 'menu') return M.menu;
     if (state === 'paused') return M.paused;
-    if (state === 'upgrade' || state === 'gameover' || state === 'win' || wave.cleared || (wave.active && wave.startDelay > 0)) return M.betweenWaves;
+    if (state === 'upgrade' || state === 'story' || state === 'gameover' || state === 'win' || wave.cleared || (wave.active && wave.startDelay > 0)) return M.betweenWaves;
     const intense = (wave.boss && !wave.boss.dead) ? 1 : clamp((combo.count - 4) / 12, 0, 1);
     return lerp(M.normal, M.intense, intense);
   },
@@ -2996,6 +3122,8 @@ function update(dt) {
   updateBullets(dt);
   updateBlades();
   updateBarrels(dt);
+  updateHazards(dt);   // düşman mermileri, alanlar, ışınlar (js/enemies.js)
+  updateArsenal(dt);   // bomba, öfke, güçlendirici, taret (js/arsenal.js)
   updateExplosionQueue(dt);
   updatePickups(dt);
   updateCombo(dt);
@@ -3117,16 +3245,17 @@ function drawZombieVector(z) {
   if (z.type === 'tank' && !flash) { ctx.fillStyle = '#495057'; ctx.beginPath(); ctx.arc(1, 0, 7.4, Math.PI * 0.55, Math.PI * 1.45); ctx.closePath(); ctx.fill(); }
   ctx.restore();
 }
-function drawBossTelegraph() {
-  const z = wave.boss;
-  if (!z || z.dead || z.state !== 'windup') return;
-  const L = C.zombies.boss.dashSpeed * C.zombies.boss.dashDuration + z.r;
-  const pulse = 0.25 + 0.2 * Math.sin(performance.now() / 60);
-  ctx.save(); ctx.translate(z.x, z.y); ctx.rotate(Math.atan2(z.dirY, z.dirX));
-  ctx.fillStyle = `rgba(255,40,40,${pulse})`; ctx.fillRect(0, -z.r, L, z.r * 2);
-  ctx.strokeStyle = 'rgba(255,60,60,0.85)'; ctx.lineWidth = 3; ctx.setLineDash([14, 10]); ctx.strokeRect(0, -z.r, L, z.r * 2); ctx.setLineDash([]);
-  ctx.restore();
-  ctx.fillStyle = `rgba(255,50,50,${pulse})`; circle(z.x, z.y, z.r + 10 + Math.sin(performance.now() / 50) * 4);
+function drawBossTelegraph() { // atılma hattı: her boss için
+  for (const z of wave.bosses) {
+    if (z.dead || z.state !== 'windup') continue;
+    const P = z.dashP, B = C.zombies.boss, len = (P ? P.speed * P.dur : B.dashSpeed * B.dashDuration) + z.r;
+    const pulse = 0.25 + 0.2 * Math.sin(performance.now() / 60);
+    ctx.save(); ctx.translate(z.x, z.y); ctx.rotate(Math.atan2(z.dirY, z.dirX));
+    ctx.fillStyle = `rgba(255,40,40,${pulse})`; ctx.fillRect(0, -z.r, len, z.r * 2);
+    ctx.strokeStyle = 'rgba(255,60,60,0.85)'; ctx.lineWidth = 3; ctx.setLineDash([14, 10]); ctx.strokeRect(0, -z.r, len, z.r * 2); ctx.setLineDash([]);
+    ctx.restore();
+    ctx.fillStyle = `rgba(255,50,50,${pulse})`; circle(z.x, z.y, z.r + 10 + Math.sin(performance.now() / 50) * 4);
+  }
 }
 
 // --- Oyuncu çizimi ---
@@ -3224,15 +3353,15 @@ function drawEdgeArrows() {
   if (rem === 0) return;
   const showAll = zombies.length <= 5 && wave.queue.length === 0;
   for (const z of zombies) {
-    if (!showAll && z.type !== 'boss') continue;
+    if (!showAll && !z.boss) continue;
     const sx = (z.x - camX) * viewScale + W / 2, sy = (z.y - camY) * viewScale + H / 2;
     if (sx > 0 && sx < W && sy > 0 && sy < H) continue;
     const dx = sx - W / 2, dy = sy - H / 2, m = 34;
     const t = Math.min((W / 2 - m) / Math.abs(dx || 1e-6), (H / 2 - m) / Math.abs(dy || 1e-6));
     const ax = W / 2 + dx * t, ay = H / 2 + dy * t, a = Math.atan2(dy, dx);
     ctx.save(); ctx.translate(ax, ay); ctx.rotate(a);
-    ctx.fillStyle = z.type === 'boss' ? '#ff3b3b' : 'rgba(255,120,120,0.85)';
-    const s = z.type === 'boss' ? 1.5 : 1;
+    ctx.fillStyle = z.boss ? '#ff3b3b' : 'rgba(255,120,120,0.85)';
+    const s = z.boss ? 1.5 : 1;
     ctx.beginPath(); ctx.moveTo(14 * s, 0); ctx.lineTo(-8 * s, -10 * s); ctx.lineTo(-4 * s, 0); ctx.lineTo(-8 * s, 10 * s); ctx.closePath(); ctx.fill();
     ctx.restore();
   }
@@ -3271,7 +3400,9 @@ function zombieAnim(z) {
     rot: Math.sin(z.animT) * A.sway,                    // her zıplamada sağa/sola
   };
 }
-function zombieSprite(z) {
+function zombieSprite(z) { const r = baseZombieSprite(z); r.s *= z.scale || 1; return r; } // seçkinler daha büyük
+function baseZombieSprite(z) {
+  const custom = customZombieSprite(z); if (custom) return custom; // js/enemies.js
   if (z.type === 'boss' && bossReady()) { const r = bossFrame(z); r.ax = BOSS_FOOT[0]; r.ay = BOSS_FOOT[1]; r.top = 63; r.s = C.sprites.bossSheet; return r; }
   if (z.type === 'minion' && minionReady()) { const r = minionFrame(z); r.ax = MINION_FOOT[0]; r.ay = MINION_FOOT[1]; r.top = 20; r.s = C.sprites.minion; return r; }
   if (z.type === 'runner' || z.type === 'minion') {
@@ -3279,15 +3410,17 @@ function zombieSprite(z) {
     return { key, sx: 0, sy: 0, sw: 16, sh: 16, ax: 8, ay: 16, top: 11, s: C.sprites.runner };
   }
   const i = z.sprite;
-  return { key: 'zpack', sx: (i % 8) * 32, sy: (i >> 3) * 32, sw: 32, sh: 32, ax: 16, ay: 30, top: 26, s: C.sprites[z.type] };
+  return { key: 'zpack', sx: (i % 8) * 32, sy: (i >> 3) * 32, sw: 32, sh: 32, ax: 16, ay: 30, top: 26, s: C.sprites[z.type] || C.sprites.normal };
 }
 function drawZombieSprite(z) {
   const sp = zombieSprite(z), im = IMG[sp.key];
   if (!imgOk(im)) { drawZombieVector(z); return; }
   const a = zombieAnim(z);
   let ox = 0;
-  if (z.type === 'boss' && z.state === 'windup') ox = rand(-2, 2);
+  if (z.boss && z.state === 'windup') ox = rand(-2, 2);
+  drawZombieBack(z);
   ctx.save();
+  if (z.type === 'ghost') ctx.globalAlpha = 0.6;
   ctx.translate(z.x + ox, z.y - a.bob);
   ctx.rotate(a.rot);
   ctx.scale(z.face * a.sx * sp.s, a.sy * sp.s);
@@ -3306,11 +3439,13 @@ function drawZombieSprite(z) {
   ctx.drawImage(im, sp.sx, sp.sy, sp.sw, sp.sh, -sp.ax, -sp.ay, sp.sw, sp.sh);
   let tintA = 0, tintC = '#ffffff';
   if (z.hitFlash > 0) tintA = 0.85;
-  else if (z.type === 'boss' && z.state === 'windup') { tintA = 0.35 + 0.3 * Math.sin(performance.now() / 50); tintC = '#ff2020'; }
-  else if (z.type === 'boss' && z.enraged) { tintA = 0.22; tintC = '#ff2020'; }
+  else if (freezeActive() && !z.boss) { tintA = 0.4; }
+  else if (z.boss && z.state === 'windup') { tintA = 0.35 + 0.3 * Math.sin(performance.now() / 50); tintC = '#ff2020'; }
+  else if (z.boss && z.enraged) { tintA = 0.22; tintC = '#ff2020'; }
   const tint = TINT[sp.key + tintC];
   if (tintA > 0 && tint) { ctx.globalAlpha = tintA; ctx.drawImage(tint, sp.sx, sp.sy, sp.sw, sp.sh, -sp.ax, -sp.ay, sp.sw, sp.sh); ctx.globalAlpha = 1; }
   ctx.restore();
+  drawZombieFront(z);
 }
 
 // --- Oyuncu: gövde yöne göre sağa/sola döner, silah ayrı kesilip nişana döndürülür ---
@@ -3356,7 +3491,7 @@ function drawPlayerSprite() {
 
 // --- Harita nesneleri ---
 function drawTree(t) {
-  const d = t.def;
+  const d = t.def, envImg = IMG[BIOMES[biome].env] || IMG.env;
   if (!imgOk(IMG.env)) { // yedek: basit kod-çizimi ağaç
     ctx.fillStyle = '#5b3a1e'; ctx.fillRect(t.x - 5, t.y - 30, 10, 30);
     ctx.globalAlpha = t.alpha; ctx.fillStyle = t.pal.dark; circle(t.x, t.y - t.h * 0.55, t.w * 0.42);
@@ -3364,14 +3499,14 @@ function drawTree(t) {
     return;
   }
   ctx.globalAlpha = t.alpha;
-  ctx.drawImage(IMG.env, d.sx, d.sy, d.sw, d.sh, t.x - d.ax * t.s, t.y - (d.sh - 2) * t.s, d.sw * t.s, d.sh * t.s);
+  ctx.drawImage(envImg, d.sx, d.sy, d.sw, d.sh, t.x - d.ax * t.s, t.y - (d.sh - 2) * t.s, d.sw * t.s, d.sh * t.s);
   ctx.globalAlpha = 1;
 }
 function drawRockSprite(o) {
   if (!imgOk(IMG.env)) { drawRockVector(o); return; }
   const d = ENV.rock, w = d.sw * o.s, h = d.sh * o.s;
   ctx.save(); ctx.translate(o.x, o.y + o.r * 0.45); if (o.flip) ctx.scale(-1, 1);
-  ctx.drawImage(IMG.env, d.sx, d.sy, d.sw, d.sh, -w / 2, -h, w, h);
+  ctx.drawImage(IMG[BIOMES[biome].env] || IMG.env, d.sx, d.sy, d.sw, d.sh, -w / 2, -h, w, h);
   ctx.restore();
 }
 function drawFenceSprite(f) {
@@ -3383,7 +3518,7 @@ function drawBushSprite(b) {
   if (!imgOk(IMG.env)) { drawBush(b); return; }
   const d = b.def, w = d.sw * b.s, h = d.sh * b.s;
   ctx.save(); ctx.translate(b.x, b.y); if (b.flip) ctx.scale(-1, 1);
-  ctx.drawImage(IMG.env, d.sx, d.sy, d.sw, d.sh, -w / 2, -h, w, h);
+  ctx.drawImage(IMG[BIOMES[biome].env] || IMG.env, d.sx, d.sy, d.sw, d.sh, -w / 2, -h, w, h);
   ctx.restore();
 }
 function drawGrave(g) {
@@ -3425,7 +3560,7 @@ function drawShadow(o) {
       ctx.fillStyle = 'rgba(0,0,0,0.3)'; ell(o.x, o.y, o.r * 1.1 * k, o.r * 0.42 * k); break;
     }
     case 'p': ctx.fillStyle = 'rgba(0,0,0,0.3)'; ell(o.x, o.y, 14, 5); break;
-    case 'barrel': ctx.fillStyle = 'rgba(0,0,0,0.3)'; ell(o.x + 2, o.y, 15, 5); break;
+    case 'barrel': case 'turret': ctx.fillStyle = 'rgba(0,0,0,0.3)'; ell(o.x + 2, o.y, 15, 5); break;
   }
 }
 function drawObject(o) {
@@ -3437,8 +3572,9 @@ function drawObject(o) {
     case 'grave': drawGrave(o); break;
     case 'sign': drawSign(o); break;
     case 'z': drawZombieSprite(o); break;
-    case 'p': drawGhosts(); drawPlayerSprite(); break;
+    case 'p': drawPlayerAura(); drawGhosts(); drawPlayerSprite(); break;
     case 'barrel': drawBarrel(o); break;
+    case 'turret': drawTurret(o); break;
   }
 }
 function staticVisible(o) {
@@ -3475,6 +3611,7 @@ function drawBullets() {
   for (const b of bullets) {
     if (!inView(b.x, b.y, 30)) continue;
     if (b.kind === 'rocket') { drawRocket(b); continue; }
+    if (b.kind === 'flame') { drawFlame(b); continue; }
     if (b.kind === 'pellet') { // saçma tanesi
       ctx.fillStyle = '#2b2b2b'; circle(b.x, b.y, 2.6);
       ctx.fillStyle = b.crit ? '#ffb347' : '#ffe8a3'; circle(b.x - 0.6, b.y - 0.6, 1.4);
@@ -3508,7 +3645,7 @@ function drawRocket(b) {
 function drawZombieBars() {
   const fr = IMG.zbarFrame, ok = imgOk(fr), sc = 0.75;
   for (const z of zombies) {
-    if (z.type === 'boss' || !inView(z.x, z.y - 40, z.r + 60)) continue;
+    if (z.boss || !inView(z.x, z.y - 40, z.r + 60)) continue;
     const sp = zombieSprite(z), r = clamp(z.hp / z.maxHp, 0, 1);
     const w = 42 * sc, h = 11 * sc, x = Math.round(z.x - w / 2), y = Math.round(z.y - sp.top * sp.s - h - 10);
     if (ok) {
@@ -3585,28 +3722,28 @@ function drawHUD() {
   const pw = narrow ? 160 : 210, ph = narrow ? 52 : 62;
   const wy = narrow ? top + hbH + 12 + iconRows * (isz + gap) + 6 : top - 4;
   drawNine(IMG.panel, W / 2 - pw / 2, wy, pw, ph, 7, u);
-  hudText(`DALGA ${Math.max(1, wave.num)}/${C.waves.total}`, W / 2, wy + ph * 0.38, narrow ? 17 : 21, '#fff', 'center');
-  hudText(`Kalan zombi: ${remainingZombies()}`, W / 2, wy + ph * 0.7, narrow ? 12 : 14, '#ffc9c9', 'center', 800);
+  const clock = M().waveTime, left5 = clock ? Math.max(0, game.waveClock + (totalWaves() - wave.num) * clock) : 0; // süreli mod: kalan toplam süre
+  hudText(clock ? fmtTime(left5) : L('DALGA ', 'WAVE ') + Math.max(1, wave.num) + (totalWaves() === Infinity ? '' : '/' + totalWaves()), W / 2, wy + ph * 0.38, narrow ? 17 : 21, clock && left5 < 30 ? '#ff6b6b' : '#fff', 'center');
+  hudText(clock ? L('Dayan!', 'Hold on!') : L('Kalan zombi: ', 'Zombies left: ') + remainingZombies(), W / 2, wy + ph * 0.7, narrow ? 12 : 14, '#ffc9c9', 'center', 800);
 
   // Skor (sağ üst, ses ve duraklat butonlarının solunda)
   const sx = narrow ? right : right - 168, sy = narrow ? top + 58 : top;
-  hudText('SKOR', sx, sy + 8, narrow ? 11 : 12, '#ced4da', 'right', 800);
-  hudText(score.toLocaleString('tr-TR'), sx, sy + 28, narrow ? 20 : 26, '#ffd43b', 'right');
-  if (!narrow) hudText('Rekor: ' + Math.max(bestScore, score).toLocaleString('tr-TR'), sx, sy + 50, 12, '#adb5bd', 'right', 800);
+  hudText(L('SKOR', 'SCORE'), sx, sy + 8, narrow ? 11 : 12, '#ced4da', 'right', 800);
+  hudText(NUM(score), sx, sy + 28, narrow ? 20 : 26, '#ffd43b', 'right');
+  if (!narrow) hudText(L('Rekor: ', 'Best: ') + NUM(Math.max(bestScore(), score)), sx, sy + 50, 12, '#adb5bd', 'right', 800);
 
-  // Boss can barı
-  const boss = wave.boss;
-  if (boss && !boss.dead) {
-    const bw = Math.min(520, W - 40), bh = 11 * u, bxx = W / 2 - bw / 2, byy = wy + ph + 18;
-    hudText('AZRAİL' + (boss.enraged ? ' (ÖFKELİ)' : ''), W / 2, byy - 6, 13, '#ffc9c9', 'center');
+  // Boss can barları (ikizler alt alta)
+  wave.bosses.filter(z => !z.dead).forEach((boss, i) => {
+    const bw = Math.min(520, W - 40), bh = 11 * u, bxx = W / 2 - bw / 2, byy = wy + ph + 18 + i * (bh + 20);
+    hudText(bossName(boss.type) + (boss.enraged ? L(' (ÖFKELİ)', ' (ENRAGED)') : ''), W / 2, byy - 6, 13, '#ffc9c9', 'center');
     drawPixelBar(bxx, byy + 2, bw, bh, clamp(boss.hp / boss.maxHp, 0, 1), IMG.barRed);
-  }
+  });
 }
 function drawSticks() {
   if (!input.touchMode || state !== 'playing') return;
   const defs = [
-    [sticks.move, 26 + STICK_R + safe.left, H - 26 - STICK_R - safe.bottom, 'HAREKET', IMG.knobGreen],
-    [sticks.aim, W - 26 - STICK_R - safe.right, H - 26 - STICK_R - safe.bottom, 'ATEŞ', IMG.knobRed],
+    [sticks.move, 26 + STICK_R + safe.left, H - 26 - STICK_R - safe.bottom, L('HAREKET', 'MOVE'), IMG.knobGreen],
+    [sticks.aim, W - 26 - STICK_R - safe.right, H - 26 - STICK_R - safe.bottom, L('ATEŞ', 'FIRE'), IMG.knobRed],
   ];
   for (const [st, dx, dy, label, knob] of defs) {
     const bx = st.active ? st.bx : dx, by = st.active ? st.by : dy;
@@ -3620,10 +3757,10 @@ function drawSticks() {
       const ks = 3.2, w = 18 * ks, h = 16 * ks;
       ctx.globalAlpha = st.active ? 1 : 0.7;
       ctx.drawImage(knob, kx - w / 2, ky - h / 2, w, h);
-      if (label === 'ATEŞ' && imgOk(IMG.shootIcon)) ctx.drawImage(IMG.shootIcon, kx - 14, ky - 22, 28, 28);
+      if (st === sticks.aim && imgOk(IMG.shootIcon)) ctx.drawImage(IMG.shootIcon, kx - 14, ky - 22, 28, 28);
       ctx.globalAlpha = 1;
     } else {
-      ctx.fillStyle = label === 'ATEŞ' ? 'rgba(255,110,90,0.8)' : 'rgba(255,255,255,0.6)';
+      ctx.fillStyle = st === sticks.aim ? 'rgba(255,110,90,0.8)' : 'rgba(255,255,255,0.6)';
       ctx.beginPath(); ctx.arc(kx, ky, 26, 0, TAU); ctx.fill();
     }
     if (!st.active) hudText(label, bx, by + STICK_R + 14, 11, 'rgba(255,255,255,0.75)', 'center', 800);
@@ -3734,13 +3871,13 @@ function glowSprite(rgb) {
   g.fillStyle = gr; g.fillRect(0, 0, 32, 32);
   return (glowCache[rgb] = c);
 }
-const EYES_ZPACK = [[12.5, 11.5], [18.5, 11.5]], EYES_RUNNER = [[7.5, 9.5]];
+const EYES_ZPACK = [[12.5, 11.5], [18.5, 11.5]], EYES_CUSTOM = [[20.5, 19.5], [26.5, 19.5]], EYES_RUNNER = [[7.5, 9.5]];
 function drawZombieEyes() {
   const L = C.light;
   if (L.eyeGlow <= 0 || !imgOk(IMG.zpack)) return;
   ctx.save(); ctx.globalCompositeOperation = 'lighter';
   for (const z of zombies) {
-    if (!inView(z.x, z.y - 40, z.r + 100) || z.type === 'boss' || z.type === 'minion') continue;
+    if (!inView(z.x, z.y - 40, z.r + 100) || z.boss || z.type === 'minion') continue;
     const sp = zombieSprite(z), a = zombieAnim(z), cr = Math.cos(a.rot), sr = Math.sin(a.rot);
     if (gloryEligible(z)) { // karanlıkta da görünsün
       const h = zombieHitbox(z, _hb2), r = h.r * 2.4;
@@ -3750,7 +3887,7 @@ function drawZombieEyes() {
     const glow = glowSprite(z.type === 'boss' ? '255,70,40' : '200,255,110');
     const gs = sp.s * 4.2, flick = 0.85 + 0.15 * Math.sin(z.animT * 3 + z.id);
     ctx.globalAlpha = L.eyeGlow * flick * (z.hitFlash > 0 ? 0.4 : 1);
-    for (const e of (z.type === 'runner' ? EYES_RUNNER : EYES_ZPACK)) {
+    for (const e of (z.type === 'runner' ? EYES_RUNNER : CUSTOM[z.type] ? EYES_CUSTOM : EYES_ZPACK)) {
       const lx = (e[0] - sp.ax) * z.face * a.sx * sp.s, ly = (e[1] - sp.ay) * a.sy * sp.s;
       const wx = z.x + lx * cr - ly * sr, wy = z.y - a.bob + lx * sr + ly * cr;
       ctx.drawImage(glow, wx - gs / 2, wy - gs / 2, gs, gs);
@@ -3802,12 +3939,14 @@ function render() {
   // 1) Dünya
   drawGround();
   drawDecals();
+  if (player) drawHazards();
   drawList.length = 0;
   for (const o of world.statics) if (staticVisible(o)) drawList.push(o);
   for (const br of world.barrels) if (inView(br.x, br.y - 16, 40)) drawList.push(br);
   if (player) {
     for (const z of zombies) if (inView(z.x, z.y - 40, z.r + 100)) { z.sortY = z.y; drawList.push(z); }
     if (player.alive) { player.sortY = player.y; drawList.push(player); }
+    for (const t of turrets) if (inView(t.x, t.y, 60)) drawList.push(t);
   }
   for (const o of drawList) drawShadow(o);
   drawList.sort((a, b) => a.sortY - b.sortY);
@@ -3821,7 +3960,7 @@ function render() {
   drawLighting(cx, cy);
   // 3) Karanlıkta görünenler: uyarı alanı, gözler, mermiler, kıvılcımlar
   worldT();
-  if (player) { drawBossTelegraph(); drawZombieEyes(); drawPickups(); drawBullets(); drawMuzzleGlow(); }
+  if (player) { drawBossTelegraph(); drawZombieEyes(); drawPickups(); drawBoosts(); drawBullets(); drawGrenades(); drawEnemyShots(); drawMuzzleGlow(); }
   drawParticles(true);
   if (player) drawGloryPrompt();
   if (player) drawZombieBars();
@@ -3829,18 +3968,22 @@ function render() {
   if (debugHitbox && player) drawHitboxes();
 
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  drawWeather();
   drawAtmosVignette();
   if (player && state !== 'menu') {
     drawVignette();
     drawEdgeArrows();
     drawHUD();
     drawWeaponHUD();
+    drawArsenalHUD();
     drawComboHUD(12 + safe.top);
     drawSticks();
     drawTouchButtons();
+    drawRadio(frameDt);
     drawBanner();
-    if (debugHitbox) hudText('HITBOX DEBUG (H) — kırmızı: zombi, yeşil: oyuncu, sarı: ayak çarpışması', 12 + safe.left, H - 16 - safe.bottom - (input.touchMode ? 150 : 0), 12, '#ffd43b', 'left', 800);
+    if (debugHitbox) hudText(L('HITBOX DEBUG (H): kırmızı zombi, yeşil oyuncu, sarı ayak çarpışması', 'HITBOX DEBUG (H): red zombie, green player, yellow foot collision'), 12 + safe.left, H - 16 - safe.bottom - (input.touchMode ? 150 : 0), 12, '#ffd43b', 'left', 800);
   }
+  drawToasts(frameDt);
 }
 
 /* =====================================================================
@@ -3851,29 +3994,53 @@ function showOverlay(id) {
   for (const o of document.querySelectorAll('.overlay')) o.classList.toggle('show', o.id === id);
   $('btnPause').style.display = (id === null && state === 'playing') ? 'block' : 'none';
 }
-function setState(s, overlay) { state = s; showOverlay(overlay); Sound.updateMusic(); }
-
-function newGame() {
-  Sound.unlock();
-  generateWorld();
-  player = createPlayer();
-  zombies = []; bullets = []; particles = []; decals = []; drips = []; texts = []; lights = []; pickups = [];
-  explosionQueue.length = 0; combo.count = 0; combo.timer = 0; combo.best = 0; combo.callout = null;
-  hitStop = 0; hitStopCd = 0; camKickX = camKickY = 0; gloryTarget = null; fxAnims.length = 0; slowmoT = 0; timeScale = 1;
-  score = 0; kills = 0; playTime = 0; zombieId = 0; shake = 0; hitVignette = 0; banner = null;
-  wave.num = 0; wave.queue = []; wave.active = false; wave.cleared = false; wave.boss = null;
-  camX = player.x; camY = player.y; clampCamera();
-  computeFlow(player.x, player.y); navTimer = C.nav.refresh;
-  releaseInputs();
-  openUpgrade(true);
+function setState(s, overlay) {
+  state = s; showOverlay(overlay); Sound.updateMusic();
+  if (s === 'upgrade' || s === 'story' || s === 'paused') saveRun(); // js/save.js
 }
 
-function openUpgrade(first) {
+let lastTime = performance.now(), frameDt = 0;
+function freshArena() { // yeni harita, oyuncu ortada (oyun başı ve hikâyede bölüm başı)
+  generateWorld();
+  player.x = WW / 2; player.y = WH / 2; player.vx = player.vy = player.kbx = player.kby = 0; player.glory = null; player.ghosts = [];
+  zombies = []; bullets = []; particles = []; decals = []; drips = []; texts = []; lights = []; pickups = [];
+  clearHazards(); clearArsenal(); explosionQueue.length = 0; gloryTarget = null; fxAnims.length = 0; wave.bosses = [];
+  camX = player.x; camY = player.y; clampCamera();
+  computeFlow(player.x, player.y); navTimer = C.nav.refresh;
+}
+function resetRun(mode, diff, biomeId) {
+  Sound.unlock();
+  Object.assign(game, { mode, diff, chapter: 0, mutator: null, picksLeft: 0, waveClock: 0, glory: 0, bossHitless: true, rerolls: 0, ending: null, kingSeen: false, flash: 0 });
+  setBiome(biomeId); applyLight();
+  player = extendPlayer(createPlayer());
+  freshArena();
+  combo.count = 0; combo.timer = 0; combo.best = 0; combo.callout = null; radio = null;
+  hitStop = 0; hitStopCd = 0; camKickX = camKickY = 0; slowmoT = 0; timeScale = 1;
+  score = 0; kills = 0; playTime = 0; zombieId = 0; shake = 0; hitVignette = 0; banner = null;
+  wave.num = 0; wave.queue = []; wave.active = false; wave.cleared = false; wave.resumeHp = null;
+  releaseInputs();
+}
+function newGame() {
+  const mode = SAVE.mode in MODES ? SAVE.mode : 'story';
+  if (player) saveBest(); // yarıda bırakılan oyunun rekoru da sayılır
+  resetRun(mode, SAVE.diff in DIFFS ? SAVE.diff : 'normal', mode === 'story' ? CHAPTERS[0].biome : MODES[mode].biome || pick(Object.keys(BIOMES)));
+  if (mode === 'story') beginChapter(0, true); else openUpgrade(true);
+}
+
+function updatePickText() {
+  const n = wave.num, left = game.picksLeft;
+  $('upSub').textContent = (n === 0 ? L('Hayatta kalmana yardım edecek bir özellik seç', 'Pick an upgrade to help you survive') : L(`Dalga ${n + 1} öncesi bir özellik seç`, `Pick an upgrade before wave ${n + 1}`)) + (left > 1 ? L(` (${left} hakkın var)`, ` (${left} picks left)`) : '');
+}
+function openUpgrade(first, ids) { // ids: kayıttan devam ederken aynı kartlar
   releaseInputs();
   banner = null;
-  currentCards = rollUpgrades();
-  $('upTitle').textContent = first ? 'Başlangıç Özelliği' : `Dalga ${wave.num} Tamamlandı!`;
-  $('upSub').textContent = first ? 'Hayatta kalmana yardım edecek bir özellik seç' : `Dalga ${wave.num + 1} öncesi bir özellik seç`;
+  if (game.picksLeft <= 0) game.picksLeft = first ? M().firstPicks : M().picks;
+  currentCards = (ids || []).map(id => UPGRADES.find(u => u.id === id)).filter(Boolean);
+  if (!currentCards.length) currentCards = rollUpgrades();
+  $('upTitle').textContent = first ? L('Başlangıç Özelliği', 'Starting Upgrade') : L(`Dalga ${wave.num} Tamamlandı!`, `Wave ${wave.num} Cleared!`);
+  updatePickText();
+  $('shopBox').style.display = first && !player.coins ? 'none' : '';
+  renderShop();
   const box = $('cards'); box.innerHTML = '';
   currentCards.forEach((u, i) => {
     const lv = player.levels[u.id] || 0;
@@ -3882,10 +4049,10 @@ function openUpgrade(first) {
     const cv = document.createElement('canvas'); cv.className = 'ic'; cv.width = cv.height = 16; // pikselli büyütülür (CSS)
     cv.getContext('2d').drawImage(getPixelIcon(u.id), 0, 0, 16, 16);
     const txt = document.createElement('div'); txt.className = 'txt';
-    txt.innerHTML = `<div class="rar">${RARITY[u.rarity].label}</div><div class="nm"></div><div class="ds"></div><div class="lv"></div>`;
-    txt.querySelector('.nm').textContent = u.name;
-    txt.querySelector('.ds').textContent = u.desc(lv);
-    txt.querySelector('.lv').textContent = (lv > 0 ? `Seviye ${lv} → ${lv + 1}` : 'Yeni!') + `  ·  [${i + 1}]`;
+    txt.innerHTML = `<div class="rar">${L(RARITY[u.rarity].label, RARITY[u.rarity].en)}</div><div class="nm"></div><div class="ds"></div><div class="lv"></div>`;
+    txt.querySelector('.nm').textContent = upgradeName(u);
+    txt.querySelector('.ds').textContent = upgradeDesc(u, lv);
+    txt.querySelector('.lv').textContent = (lv > 0 ? L('Seviye ', 'Level ') + `${lv} → ${lv + 1}` : L('Yeni!', 'New!')) + `  ·  [${i + 1}]`;
     card.appendChild(cv); card.appendChild(txt);
     card.addEventListener('click', () => chooseUpgrade(u));
     box.appendChild(card);
@@ -3904,6 +4071,8 @@ function chooseUpgrade(u) {
     Sound.play('pick');
   }
   currentCards = [];
+  if (u && --game.picksLeft > 0) { openUpgrade(wave.num === 0); return; } // birden çok seçim hakkı (Boss Avı)
+  game.picksLeft = 0;
   setState('playing', null);
   lastTime = performance.now();
   startWave(wave.num + 1);
@@ -3913,30 +4082,47 @@ function togglePause() {
   else if (state === 'paused') { setState('playing', null); lastTime = performance.now(); }
 }
 function statsHTML() {
-  return `Ulaşılan dalga: <b>${wave.num}</b> / ${C.waves.total}<br>Skor: <b>${score.toLocaleString('tr-TR')}</b><br>` +
-    `Öldürülen zombi: <b>${kills}</b><br>Süre: <b>${fmtTime(playTime)}</b><br>Rekor: <b>${Math.max(bestScore, score).toLocaleString('tr-TR')}</b>`;
+  const row = (k, v) => `${k}: <b>${v}</b><br>`;
+  return row(L('Mod', 'Mode'), M().name() + ' · ' + D().name()) + row(L('Ulaşılan dalga', 'Wave reached'), wave.num + (totalWaves() === Infinity ? '' : ' / ' + totalWaves())) + row(L('Skor', 'Score'), NUM(score)) +
+    row(L('Öldürülen zombi', 'Zombies killed'), NUM(kills)) + row(L('En uzun kombo', 'Longest combo'), 'x' + combo.best) + row(L('İnfaz', 'Executions'), game.glory) + row(L('Süre', 'Time'), fmtTime(playTime)) + row(L('Rekor', 'Best'), NUM(Math.max(bestScore(), score)));
 }
 function gameOver() {
-  saveBest();
+  clearRun(); saveBest();
   banner = null;
+  $('goSub').textContent = game.mode === 'story' ? L('Karaorman\'da gece sürüyor...', 'The night goes on in Blackwood...') : L('Zombiler seni yakaladı...', 'The zombies got you...');
+  $('btnGoContinue').style.display = game.mode === 'story' && SAVE.checkpoint ? '' : 'none';
   $('goStats').innerHTML = statsHTML();
   setState('gameover', 'gameover');
 }
 function winGame() {
-  saveBest();
+  clearRun(); achieveWin(); saveBest();
   banner = null;
+  const e = ENDINGS[game.ending];
+  $('winTitle').textContent = e ? L('SON: ', 'ENDING: ') + L(e.title[0], e.title[1]) : L('TEBRİKLER!', 'YOU DID IT!');
+  $('winSub').textContent = e ? L('Bir son daha var. Farklı seçersen ne olurdu?', 'There is another ending. What if you had chosen differently?') : game.mode === 'blitz' ? L('5 dakika dayandın!', 'You lasted 5 minutes!') : L('Bütün dalgaları atlattın!', 'You survived every wave!');
   $('winStats').innerHTML = statsHTML();
   setState('win', 'win');
 }
 function toMenu() {
-  saveBest();
-  player = null; zombies = []; bullets = []; texts = []; pickups = []; banner = null; wave.boss = null;
-  combo.count = 0; combo.callout = null; gloryTarget = null;
-  $('menuBest').textContent = bestScore > 0 ? 'En yüksek skor: ' + bestScore.toLocaleString('tr-TR') : '';
+  saveRun(); saveBest(); // yarım bırakılan oyun saklanır, sonra devam edilebilir
+  player = null; zombies = []; bullets = []; texts = []; pickups = []; banner = null; wave.bosses = []; radio = null;
+  clearHazards(); clearArsenal(); combo.count = 0; combo.callout = null; gloryTarget = null; game.mutator = null;
+  renderMenu();
   setState('menu', 'menu');
 }
+// Mod kartları, zorluk, devam butonu ve rekor
+function renderMenu() {
+  if (!(SAVE.mode in MODES)) SAVE.mode = 'story'; if (!(SAVE.diff in DIFFS)) SAVE.diff = 'normal';
+  const mk = (box, cls, on, html, fn) => { const b = document.createElement('button'); b.className = cls + (on ? ' on' : ''); b.innerHTML = html; b.addEventListener('click', () => { fn(); saveData(); Sound.play('click', 0.05); renderMenu(); }); $(box).appendChild(b); };
+  $('modes').innerHTML = ''; $('diffs').innerHTML = '';
+  for (const [id, m] of Object.entries(MODES)) mk('modes', 'mbtn', id === SAVE.mode, UP(m.name()), () => { SAVE.mode = id; });
+  for (const [id, d] of Object.entries(DIFFS)) mk('diffs', 'mbtn', id === SAVE.diff, UP(d.name()), () => { SAVE.diff = id; });
+  $('modeDesc').textContent = MODES[SAVE.mode].desc() + ' ' + MODES[SAVE.mode].tag();
+  const best = SAVE.best[SAVE.mode] || 0; $('menuBest').textContent = best > 0 ? L('En yüksek skor: ', 'High score: ') + NUM(best) + ' · ' + L('dalga ', 'wave ') + (SAVE.bestWave[SAVE.mode] || 1) : '';
+}
 
-$('btnStart').addEventListener('click', newGame);
+$('btnStart').addEventListener('click', () => startPressed());
+$('btnGoContinue').addEventListener('click', () => continueStory());
 $('btnResume').addEventListener('click', togglePause);
 $('btnRestart').addEventListener('click', newGame);
 $('btnRetry').addEventListener('click', newGame);
@@ -3944,22 +4130,33 @@ $('btnWinRetry').addEventListener('click', newGame);
 for (const id of ['btnMenu1', 'btnMenu2', 'btnMenu3']) $(id).addEventListener('click', toMenu);
 $('btnPause').addEventListener('click', togglePause);
 $('btnPause').addEventListener('touchstart', e => { e.preventDefault(); togglePause(); }, { passive: false });
+$('btnHelp').addEventListener('click', () => showOverlay('help'));
+$('btnAch').addEventListener('click', () => { renderAchievements(); showOverlay('achievements'); });
+for (const b of document.querySelectorAll('.back')) b.addEventListener('click', () => showOverlay('menu'));
+$('btnLang').addEventListener('click', () => { setLang(LANG === 'tr' ? 'en' : 'tr'); generateWorld(); renderMenu(); showOverlay('menu'); });
+$('storyNext').addEventListener('click', () => storyNext());
+$('storySkip').addEventListener('click', () => storySkip());
+$('btnReroll').addEventListener('click', () => { // kartları altınla yenile
+  if (state !== 'upgrade' || player.coins < rerollPrice()) return;
+  player.coins -= rerollPrice(); game.rerolls++; Sound.synth('coin'); openUpgrade(wave.num === 0);
+});
 
 /* =====================================================================
    Ana döngü
    ===================================================================== */
-let lastTime = performance.now();
 function frame(now) {
   let dt = (now - lastTime) / 1000;
   lastTime = now;
   if (dt > 0.05) dt = 0.05; // sekme değişimi vb. sonrası büyük sıçramaları önle
   if (dt < 0) dt = 0;
+  frameDt = dt; tickScene(dt);
   if (state === 'playing') {
     hitStopCd -= dt;
     if (slowmoT > 0) { slowmoT -= dt; timeScale = C.zombies.boss.deathSlowmo; } // boss ölümü: ağır çekim
     else timeScale += (1 - timeScale) * Math.min(1, dt * 3);
     if (hitStop > 0) hitStop -= dt; // hit-stop: oyun kısa süre donar, çizim devam eder
     else update(dt * timeScale);
+    if ((runTimer -= dt) <= 0) saveRun();
   }
   else if (state === 'menu') { // menüde kamera yavaşça süzülür
     menuTime += dt;
@@ -3983,8 +4180,16 @@ document.addEventListener('click', e => { if (e.target.closest('.btn, .imgbtn, .
 for (const ev of ['pointerdown', 'touchstart', 'keydown']) window.addEventListener(ev, () => Sound.unlock(), { capture: true, passive: true });
 $('btnMute').addEventListener('click', () => Sound.toggleMute());
 $('btnMute').addEventListener('touchstart', e => { e.preventDefault(); Sound.toggleMute(); }, { passive: false });
-
-// Başlat
+</script>
+<script src="js/modes.js"></script>
+<script src="js/enemies.js"></script>
+<script src="js/arsenal.js"></script>
+<script src="js/story.js"></script>
+<script src="js/save.js"></script>
+<script>
+'use strict';
+// Başlat (bütün modüller yüklendikten sonra)
+applyLang();
 Sound.init();
 Music.init();
 buildMusicUI();
@@ -3992,13 +4197,16 @@ drawMuteIcon();
 loadAssets(onAssetsReady);
 generateWorld();
 toMenu();
+if (SAVE.run && SAVE.run.mode in MODES) { SAVE.mode = SAVE.run.mode; SAVE.diff = SAVE.run.diff; renderMenu(); }
+if (unfinished()) askResume(); // oyun yarıda kapanmış
 requestAnimationFrame(frame);
 
 // Test/hata ayıklama için küçük bir kanca (oyunu etkilemez)
 window.ZD = {
   get state() { return state; }, get player() { return player; }, get zombies() { return zombies; },
   get wave() { return wave; }, get bullets() { return bullets; }, get score() { return score; },
-  startWave, chooseUpgrade, openUpgrade, newGame, update, render, CONFIG,
+  startWave, chooseUpgrade, openUpgrade, newGame, update, render, CONFIG, game, SAVE, MODES, hazards, eshots, beams, spawnZombie, killZombie, playScene, storyNext, storySkip, continueStory, toMenu, togglePause,
+  throwGrenade, tryRage, dropBoost, boosts, scene, toasts, get turrets() { return turrets; }, setBiome, setLang, renderMenu, damagePlayer, moveInput, keys,
   get cards() { return currentCards; }, input, sticks, world, zombieHitbox, playerHitbox,
   get debugHitbox() { return debugHitbox; }, set debugHitbox(v) { debugHitbox = v; }, get timeScale() { return timeScale; }, get slowmoT() { return slowmoT; }, get cam() { return { x: camX, y: camY, s: viewScale }; },
   get pickups() { return pickups; }, get combo() { return combo; }, get hitStop() { return hitStop; }, get gloryTarget() { return gloryTarget; },

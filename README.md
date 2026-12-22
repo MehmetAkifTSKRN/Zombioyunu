@@ -1,6 +1,41 @@
-# Zombi Dalgası
+# Zombi Dalgası: Kapı
 
-Tarayıcıda çalışan, kuş bakışı (2.5D), Doom tarzı hızlı tempolu bir zombi hayatta kalma oyunu: üç silah, dash, infaz, kombo, zincirleme patlayan variller. Kurulum gerektirmez: oyun `index.html` dosyasında (HTML + CSS + JavaScript, Canvas API), görseller ve sesler `assets/` klasöründe.
+**Tarayıcıda oyna: https://mehmetakiftskrn.github.io/Zombioyunu/**
+
+Doom tarzı, hızlı tempolu, kuş bakışı bir zombi hayatta kalma oyunu. Kurulum gerektirmez (HTML + CSS + JavaScript, Canvas API).
+
+[MirzaDogan44/Zombioyunu](https://github.com/MirzaDogan44/Zombioyunu) oyununun genişletilmiş hâlidir. Özgün 10 dalgalık oyun **Klasik** modda duruyor.
+
+## Bu sürümde eklenenler
+
+- **6 mod**, her biri Kolay / Normal / Zor:
+
+  | Mod | İçerik |
+  |---|---|
+  | Hikâye | 5 bölüm, 20 dalga, 7 boss, 2 farklı son |
+  | Klasik | Özgün oyun: 10 dalga, sonunda Azrail |
+  | Sonsuz | Bitmeyen dalgalar, her 5 dalgada boss, rastgele mutasyonlar |
+  | Boss Avı | Art arda 6 boss dövüşü |
+  | Kâbus | 12 dalga, zifiri karanlık, yalnızca fener |
+  | 5 Dakika | Durmayan akın, zamana karşı skor |
+
+- **6 yeni boss:** Kasap, Veba Ana, Köz ve Ayaz (ikizler), Denek-13, Kapının Efendisi (üç evreli). Azrail de geri dönüyor.
+- **Hikâye:** Karaorman'da güneş üç gündür doğmuyor. Korucu Deniz, telsizdeki Dr. Elif'in yönlendirmesiyle Kapı'yı arar. Sahneler kısa ve geçilebilir.
+- **Yeni zombiler:** tükürenler, patlayanlar, kalkanlılar, çığırtkanlar, bölünenler, hayaletler ve altın haleli seçkinler.
+- **Yeni silahlar:** MP5, Magnum .45, alev makinesi, tesla tüfeği. Dalga aralarındaki kara borsadan altınla alınır.
+- **El bombası** (`G`), **öfke** (`F`), taret, yerden toplanan güçlendiriciler ve 8 yeni özellik kartı.
+- **5 bölge:** orman, bataklık, kar, istasyon, Kapı. Her birinin kendi zemini ve havası var.
+- **15 başarım**, mod başına rekor.
+- **Hızlı tempo:** zombiler ekranın hemen dışından gelir, dalga araları kısadır.
+
+## Otomatik kayıt
+
+Oyun kendini bütün modlarda birkaç saniyede bir kaydeder. Pencere aniden kapanırsa bir sonraki açılışta sorulur:
+
+- **Devam Et:** aynı dalga, can, silahlar, altın, kartlar, kalan zombiler ve boss canıyla sürer. Harita yeniden oluşur ve ortasında başlarsınız.
+- **Sıfırla:** yarım kalan oyunu siler, baştan başlatır. Rekorlar ve başarımlar kalır.
+
+Kayıt tarayıcıda tutulur; tarayıcı verileri silinirse kaybolur. Hikâyede ölünce bölüm başından devam edilebilir.
 
 ## Nasıl çalıştırılır?
 
@@ -17,10 +52,11 @@ Telefonda oynamak için klasörü olduğu gibi bir statik sunucuya (ör. GitHub 
 | Hareket | `W A S D` veya ok tuşları | Sol alttaki joystick (ekranın sol yarısında herhangi bir yere dokunun) |
 | Nişan | Mouse | Sağ alttaki joystick |
 | Ateş | Sol tık (basılı tutunca sürekli ateş) | Sağ joystick'i çekince otomatik ateş |
-| Silah değiştir | `1` tabanca, `2` pompalı, `3` roketatar, `4` makineli, `5` keskin nişancı; `Q` veya fare tekerleği sıradaki | SİLAH butonu (sıradaki silah) |
+| Silah değiştir | `1` tabanca, `2` pompalı, `3` roketatar, `4` makineli, `5` keskin nişancı, `6`-`9` kara borsadan alınanlar; `Q` veya fare tekerleği sıradaki | SİLAH butonu (sıradaki silah) |
 | Şarjör değiştir | `R` (şarjör boşalınca otomatik) | ŞARJ butonu |
 | Dash | `Shift` veya `Boşluk` | DASH butonu |
 | İnfaz | `E` (parlayan zombinin yakınında) | İNFAZ butonu (hedef varken turuncu yanar) |
+| El bombası / Öfke | `G` / `F` (öfke çubuğu dolunca) | BOMBA / ÖFKE butonları |
 | Duraklat | `ESC` veya `P` | Sağ üstteki duraklat butonu |
 | Müzik | Sağ üstteki nota butonu (oyun durmaz) veya duraklatma menüsü | Aynı |
 | Ses aç/kapa | `M` | Sağ üstteki hoparlör butonu |
@@ -29,7 +65,9 @@ Telefonda oynamak için klasörü olduğu gibi bir statik sunucuya (ör. GitHub 
 
 Sesler tarayıcı kuralları gereği ilk tıklama ya da dokunuştan sonra başlar. Ses ve müzik tercihleri tarayıcıda saklanır.
 
-## Oyun
+## Oyun (Klasik mod)
+
+Bu bölüm özgün oyunu anlatır. Dalga sayıları Klasik mod içindir, silahlar ve hareketler bütün modlarda aynıdır.
 
 - Amaç **10 dalga** boyunca hayatta kalmak. Zombiler harita kenarlarından, ekran dışından gelir ve engellerin etrafından dolaşarak size doğru yürür.
 - Oyunun başında ve her dalganın sonunda **3 rastgele özellik kartı** çıkar. Kart çerçevesinin rengi nadirliği gösterir: Sıradan (yeşil), Nadir (mavi), Efsanevi (turuncu). Aynı özellik birden çok kez alınabilir ve etkisi üst üste biner.
@@ -72,7 +110,7 @@ Sesler tarayıcı kuralları gereği ilk tıklama ya da dokunuştan sonra başla
   - Hasar sayıları fırlar; kritik vuruşlar büyük ve sarıdır.
 - **Müzik:** `assets/music/` içindeki 8 parça çalma listesinde. Sağ üstteki nota butonu oyunu durdurmadan bir panel açar: şarkı listesi, önceki/sonraki, oynat/durdur, karışık çal, tekrarla, ayrı müzik ve efekt ses kaydırıcıları. Seçimler kaydedilir. Şarkılar arasında yumuşak geçiş var. Müzik dalga aralarında kısılır, kombo yükselince veya boss gelince hafifçe yükselir.
 
-### Özellikler (21 tane)
+### Özellikler (özgün 21 kart)
 
 | Özellik | Nadirlik | Etki |
 |---|---|---|
@@ -102,7 +140,9 @@ Sesler tarayıcı kuralları gereği ilk tıklama ya da dokunuştan sonra başla
 
 ## Ayarları değiştirmek
 
-Bütün ayarlar `index.html` içindeki `<script>` bloğunun başında, **`CONFIG`** objesinde duruyor:
+Eklenen içerik `js/` klasöründe: `modes.js` (modlar, dalgalar, bölgeler), `enemies.js` (zombiler, bosslar), `arsenal.js` (silahlar, kara borsa, kartlar), `story.js` (hikâye, başarımlar), `save.js` (otomatik kayıt), `i18n.js` (dil). Oyun Türkçedir, İpuçları ekranından İngilizceye çevrilebilir.
+
+Temel ayarlar `index.html` içindeki `<script>` bloğunun başında, **`CONFIG`** objesinde duruyor:
 
 - `CONFIG.player`: can (100), hız (300), tabancanın atış hızı (5/sn) ve hasarı (11), ölümsüzlük süresi (0,5 sn), çarpışma yarıçapı.
 - `CONFIG.weapons`: her silah için hasar (`damage`), atış hızı (`fireRate`), şarjör (`mag`), şarjör değiştirme süresi (`reloadTime`), mermi hızı (`bulletSpeed`), menzil, yayılma, saçma sayısı, yakın/uzak hasar çarpanı, delme (`pierce`), patlama yarıçapı ve hasarı, geri itme, geri tepme, ekran sarsıntısı, hit-stop, başlangıç/en fazla yedek mermi, kutudan gelen mermi ve eldeki boyut (`scale`).
@@ -175,7 +215,7 @@ Paketlerde karşılığı olmayan parçalar aynı piksel stilinde kodla çiziliy
 - Tek tek `Tiles/` karoları (aynı içerik `ui/cursors/tilemap.png`'de)
 - ZombiePack'in tek tek sprite dosyaları (oyun sprite sayfasını kullanıyor)
 - `weapons/`: eski silah görselleri (hafif makineli, saldırı tüfeği, iki el bombası atar, eski pompalı ve roketatar)
-- `weapons-pack/`: assets3 silah paketinin kullanılmayan dosyaları (Glock, Revolver, MP5, kalın bazuka, tek tek sprite'lar, GIF'ler, tasarım görselleri)
+- `weapons-pack/`: assets3 silah paketinin kullanılmayan dosyaları (Glock, kalın bazuka, tek tek sprite'lar, GIF'ler, tasarım görselleri)
 - `boss/`: Azrail'in Aseprite proje dosyaları ve tek satırlık yedek sayfa
 
 ## Lisanslar
@@ -189,7 +229,9 @@ Paketlerde karşılığı olmayan parçalar aynı piksel stilinde kodla çiziliy
 
 > **Dikkat:** Bu depo herkese açıksa, `assets/` içindeki ham dosyalar herkes tarafından indirilebilir. Bu, ZombiePack lisansındaki "ham dosyaları indirilebilir şekilde sunma" yasağıyla çelişebilir. Daha da önemlisi, `assets/music/` içindeki telifli şarkıların herkese açık bir depoda veya yayınlanmış bir oyunda dağıtılması telif ihlali sayılabilir. Depoyu gizli tutmanızı; oyunu yayınlayacaksanız bu şarkıları telifsiz ya da lisanslı müziklerle değiştirmenizi öneririm (`PLAYLIST` listesinden kolayca değiştirilir).
 
-Oyun kodu (`index.html`) bu projeye aittir.
+Tarayıcıda oynanan sürümde (`gh-pages` dalı) telifli şarkılar yoktur, yalnızca "Orman Gecesi" çalar. Web sürümünü yeniden hazırlamak için: `python tools/web_yayin.py HEDEF_KLASOR`.
+
+Özgün oyunun kodu MirzaDogan44'e aittir; özgün depoda bir lisans dosyası yoktur.
 
 ## Teknik notlar
 
