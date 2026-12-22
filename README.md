@@ -108,7 +108,7 @@ Bu bölüm özgün oyunu anlatır. Dalga sayıları Klasik mod içindir, silahla
   - Vurulan zombi beyaz parlar ve geri itilir. Ölen zombi et parçalarına ayrılır; parçalar yere düşüp kan izi bırakır.
   - Patlamalarda ateş topu, duman, şok dalgası, kıvılcım ve yanık izi oluşur.
   - Hasar sayıları fırlar; kritik vuruşlar büyük ve sarıdır.
-- **Müzik:** `assets/music/` içindeki 8 parça çalma listesinde. Sağ üstteki nota butonu oyunu durdurmadan bir panel açar: şarkı listesi, önceki/sonraki, oynat/durdur, karışık çal, tekrarla, ayrı müzik ve efekt ses kaydırıcıları. Seçimler kaydedilir. Şarkılar arasında yumuşak geçiş var. Müzik dalga aralarında kısılır, kombo yükselince veya boss gelince hafifçe yükselir.
+- **Müzik:** `assets/music/` içindeki parçalar çalma listesindedir (şu an yalnızca "Orman Gecesi"). Sağ üstteki nota butonu oyunu durdurmadan bir panel açar: şarkı listesi, önceki/sonraki, oynat/durdur, karışık çal, tekrarla, ayrı müzik ve efekt ses kaydırıcıları. Seçimler kaydedilir. Şarkılar arasında yumuşak geçiş var. Müzik dalga aralarında kısılır, kombo yükselince veya boss gelince hafifçe yükselir.
 
 ### Özellikler (özgün 21 kart)
 
@@ -182,7 +182,7 @@ assets/
   weapons/   pistol, shotgun, rocket, rifle, sniper: ateş/şarjör sprite sayfaları, namlu parlaması, mermi
   boss/      Azrail: süzülme, saldırı, yetenek, çağırma, ölüm; gölge yaratık animasyonları
   audio/     Efekt sesleri (boom.mp3 dahil)
-  music/     Çalma listesi (8 parça, MP3)
+  music/     Çalma listesi (MP3)
   unused/    Oyunda kullanılmayan dosyalar
 ```
 
@@ -224,12 +224,11 @@ Paketlerde karşılığı olmayan parçalar aynı piksel stilinde kodla çiziliy
 |---|---|
 | Tiles / Tilemap (Cursor Pixel Pack) | Kenney (www.kenney.nl), **CC0**: kişisel ve ticari kullanım serbest. Lisans dosyası: `assets/ui/cursors/License-Kenney.txt` |
 | ZombiePack | Özel lisans: `assets/zombies/LICENSE-ZombiePack.txt`. Oyunun parçası olarak ticari kullanım ve değiştirme serbest. Asset'lerin tek başına dağıtılması, satılması ve **ham dosyaların başkalarının indirebileceği şekilde sunulması yasak**. |
-| Player, Zombie, FreeEnvironment, Background, Pixel UI pack 3, PowerUps, Overlay, Menu, Logo, Audio, silah görselleri, assets3 silah ve boss paketleri, `boom.mp3` | Lisans dosyası yok. Lisansı ve gerekli atıfı, dosyaları indirdiğiniz yerden kontrol edin. |
-| `assets/music/` (Orman Gecesi hariç) | **Telifli ticari müzikler:** Mick Gordon (Doom Eternal OST), Doom OST, John Williams (Duel of the Fates), Krutikov Music ve çeşitli phonk parçaları. Dosya meta verilerine göre YouTube kaynaklı. Kişisel kullanım dışında yayınlamak için hak sahiplerinden izin gerekir. |
+| Player, Zombie, FreeEnvironment, Background, Pixel UI pack 3, PowerUps, Overlay, Menu, Logo, Audio, silah görselleri, assets3 silah ve boss paketleri, `boom.mp3`, `orman-gecesi.mp3` | Lisans dosyası yok. Lisansı ve gerekli atıfı, dosyaları indirdiğiniz yerden kontrol edin. |
 
-> **Dikkat:** Bu depo herkese açıksa, `assets/` içindeki ham dosyalar herkes tarafından indirilebilir. Bu, ZombiePack lisansındaki "ham dosyaları indirilebilir şekilde sunma" yasağıyla çelişebilir. Daha da önemlisi, `assets/music/` içindeki telifli şarkıların herkese açık bir depoda veya yayınlanmış bir oyunda dağıtılması telif ihlali sayılabilir. Depoyu gizli tutmanızı; oyunu yayınlayacaksanız bu şarkıları telifsiz ya da lisanslı müziklerle değiştirmenizi öneririm (`PLAYLIST` listesinden kolayca değiştirilir).
+> **Dikkat:** Bu depo herkese açık olduğu için `assets/` içindeki ham dosyalar herkes tarafından indirilebilir. Bu, ZombiePack lisansındaki "ham dosyaları indirilebilir şekilde sunma" yasağıyla çelişebilir.
 
-Tarayıcıda oynanan sürümde (`gh-pages` dalı) telifli şarkılar yoktur, yalnızca "Orman Gecesi" çalar. Web sürümünü yeniden hazırlamak için: `python tools/web_yayin.py HEDEF_KLASOR`.
+Özgün oyundaki telifli şarkılar bu sürümden çıkarıldı. Kullanma hakkınız olan bir şarkıyı `assets/music/` klasörüne koyup `index.html` içindeki `PLAYLIST` listesine ekleyebilirsiniz. Tarayıcıda oynanan sürümü (`gh-pages` dalı) yeniden hazırlamak için: `python tools/web_yayin.py HEDEF_KLASOR`.
 
 Özgün oyunun kodu MirzaDogan44'e aittir; özgün depoda bir lisans dosyası yoktur.
 

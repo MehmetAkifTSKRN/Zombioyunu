@@ -2988,13 +2988,6 @@ function drawComboHUD(top) {
    ===================================================================== */
 const PLAYLIST = [
   { file: 'assets/music/orman-gecesi.mp3', title: 'Orman Gecesi', artist: 'Audio paketi' },
-  { file: 'assets/music/doom-eternal-the-only-thing-they-fear.mp3', title: 'The Only Thing They Fear Is You', artist: 'Mick Gordon · Doom Eternal OST' },
-  { file: 'assets/music/doom-e1m1-at-dooms-gate.mp3', title: "E1M1 – At Doom's Gate", artist: 'Doom OST' },
-  { file: 'assets/music/clone-army-march-epic.mp3', title: 'Clone Army x Droid Army March (Epic)', artist: 'Krutikov Music' },
-  { file: 'assets/music/duel-of-the-fates.mp3', title: 'Duel of the Fates', artist: 'John Williams & LSO' },
-  { file: 'assets/music/phonk-life-in-rio.mp3', title: 'Life in Rio (Brazilian Phonk)', artist: 'The Vibe Guide' },
-  { file: 'assets/music/phonk-odnogo-slowed.mp3', title: 'ODNOGO (Ultra Slowed)', artist: 'Crazy Phonk 29 & Rahul Phonk 07' },
-  { file: 'assets/music/phonk-aura-farming.mp3', title: 'Aura Farming Phonk', artist: 'Revenge (Super Slowed)' },
 ];
 const Music = {
   els: null, cur: 0, track: 1, shuffle: false, repeat: false, vol: 0.55, sfxVol: 0.85, paused: false, started: false, fade: null, dyn: 0.6,
@@ -3009,7 +3002,7 @@ const Music = {
       if (typeof s.sfxVol === 'number') this.sfxVol = clamp(s.sfxVol, 0, 1);
       if (typeof s.paused === 'boolean') this.paused = s.paused;
     } catch (e) {}
-    if (this.track >= PLAYLIST.length) this.track = 0; // kısa çalma listesi (web sürümü)
+    if (this.track >= PLAYLIST.length) this.track = 0; // eski sürümde seçilmiş, artık olmayan şarkı
     this.els = [new Audio(), new Audio()];
     for (const el of this.els) { el.preload = 'none'; el.addEventListener('ended', () => { if (el === this.els[this.cur]) this.next(true); }); }
   },
