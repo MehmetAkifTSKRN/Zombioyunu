@@ -3002,7 +3002,7 @@ const Music = {
       if (typeof s.sfxVol === 'number') this.sfxVol = clamp(s.sfxVol, 0, 1);
       if (typeof s.paused === 'boolean') this.paused = s.paused;
     } catch (e) {}
-    if (this.track >= PLAYLIST.length) this.track = 0; // kısa çalma listesi (web sürümü)
+    if (this.track >= PLAYLIST.length) this.track = 0; // eski sürümde seçilmiş, artık olmayan şarkı
     this.els = [new Audio(), new Audio()];
     for (const el of this.els) { el.preload = 'none'; el.addEventListener('ended', () => { if (el === this.els[this.cur]) this.next(true); }); }
   },
