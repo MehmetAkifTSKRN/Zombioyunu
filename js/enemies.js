@@ -12,6 +12,12 @@ Object.assign(C.zombies, {
   splitter: { hp: 78,  speed: 72,  radius: 19, damage: 14, score: 25, mass: 1.8, coin: 2, pieces: 3 },
   crawler:  { hp: 9,   speed: 172, radius: 10, damage: 6,  score: 5,  mass: 0.5, coin: 0 },
   ghost:    { hp: 36,  speed: 112, radius: 15, damage: 11, score: 25, mass: 0.8, coin: 2 },
+  // leap: sıçrama. crouch: çömelme (uyarı) süresi, air: havada kalma, landR/landDamage: iniş alanı ve hasarı
+  leaper:   { hp: 28,  speed: 100, radius: 15, damage: 10, score: 25, mass: 0.9, coin: 2, range: 380, minRange: 120, crouch: 0.65, air: 0.45, landR: 62, landDamage: 15, cooldown: 4 },
+  charger:  { hp: 85,  speed: 84,  radius: 20, damage: 15, score: 35, mass: 2.6, coin: 3, range: 440, minRange: 130, cooldown: 4.5, windup: 0.75, dashSpeed: 560, dashTime: 0.7, daze: 1.3 },
+  dodger:   { hp: 30,  speed: 118, radius: 14, damage: 11, score: 30, mass: 0.8, coin: 3, range: 560, minRange: 110, cooldown: 1.7, dodgeSpeed: 430, dodgeTime: 0.22 },
+  toxic:    { hp: 48,  speed: 80,  radius: 17, damage: 12, score: 25, mass: 1.3, coin: 2, poolR: 66, pool: 3.5, poolDamage: 8 },
+  necro:    { hp: 58,  speed: 66,  radius: 16, damage: 8,  score: 50, mass: 1,   coin: 5, range: 620, keep: 320, cooldown: 6.5, cast: 1, raise: 3, casts: 4, brood: 18 }, // casts: en fazla kaç kez çağırır (dalga uzamasın)
   // Boss'lar
   butcher:  { hp: 1700,  speed: 98,  radius: 36, damage: 24, score: 800,  mass: 22, coin: 60 },
   plague:   { hp: 2900,  speed: 66,  radius: 34, damage: 20, score: 1100, mass: 22, coin: 70, keep: 280 },
@@ -24,16 +30,18 @@ Object.assign(C.zombies.normal, { coin: 1 }); Object.assign(C.zombies.runner, { 
 Object.assign(C.zombies.boss, { coin: 100 }); Object.assign(C.zombies.minion, { coin: 1 });
 C.elite = { from: 6, chance: 0.03, perWave: 0.003, hp: 3, damage: 1.3, scale: 1.25, coin: 8, dropChance: 0.5 };
 
-Object.assign(C.sprites, { spitter: 2.4, bomber: 2.4, shield: 2.5, screamer: 2.5, splitter: 2.8, crawler: 1.5, ghost: 2.4,
+Object.assign(C.sprites, { spitter: 2.4, bomber: 2.4, shield: 2.5, screamer: 2.5, splitter: 2.8, crawler: 1.5, ghost: 2.4, leaper: 2.3, charger: 3, dodger: 2.3, toxic: 2.6, necro: 2.5,
   butcher: 5.4, plague: 5, ember: 4.6, frost: 4.6, subject: 5.2, king: 3.3 });
 Object.assign(C.anim, {
   spitter: { freq: 2, bob: 5, squash: 0.12, sway: 0.1 }, bomber: { freq: 3.6, bob: 5, squash: 0.12, sway: 0.14 }, shield: { freq: 1.8, bob: 3, squash: 0.08, sway: 0.05 },
   screamer: { freq: 2.2, bob: 6, squash: 0.1, sway: 0.14 }, splitter: { freq: 1.7, bob: 4, squash: 0.16, sway: 0.08 }, crawler: { freq: 5, bob: 4, squash: 0.16, sway: 0.2 },
+  leaper: { freq: 2.6, bob: 7, squash: 0.16, sway: 0.1 }, charger: { freq: 2, bob: 4, squash: 0.12, sway: 0.06 }, dodger: { freq: 3, bob: 4, squash: 0.1, sway: 0.16 },
+  toxic: { freq: 1.7, bob: 4, squash: 0.18, sway: 0.1 }, necro: { freq: 1.2, bob: 7, squash: 0.06, sway: 0.05 },
   ghost: { freq: 1.1, bob: 9, squash: 0.05, sway: 0.08 }, butcher: { freq: 1.5, bob: 6, squash: 0.1, sway: 0.06 }, plague: { freq: 1.1, bob: 6, squash: 0.12, sway: 0.07 },
   ember: { freq: 2, bob: 8, squash: 0.08, sway: 0.07 }, frost: { freq: 1.2, bob: 7, squash: 0.05, sway: 0.04 }, subject: { freq: 1.2, bob: 5, squash: 0.06, sway: 0.04 }, king: { freq: 0.8, bob: 10, squash: 0.03, sway: 0.03 },
 });
 for (const [t, skin, shirt] of [['spitter', '#8fd14f', '#4d6b2a'], ['bomber', '#9ab06a', '#a63d2a'], ['shield', '#7fa07f', '#33415c'], ['screamer', '#b58ad6', '#5b3a6e'], ['splitter', '#7fb069', '#2f6b4f'],
-  ['crawler', '#93bf74', '#4f5d45'], ['ghost', '#bfe3ff', '#7fa8c9'], ['butcher', '#8aa36a', '#d9d4c7'], ['plague', '#9fd44a', '#47602a'], ['ember', '#ff8a3c', '#7a2a12'], ['frost', '#9fdcff', '#2f5f8a'], ['subject', '#b7a6d9', '#e9ecef'], ['king', '#40202a', '#5a1020']])
+  ['crawler', '#93bf74', '#4f5d45'], ['ghost', '#bfe3ff', '#7fa8c9'], ['leaper', '#c9a06a', '#6b3f1f'], ['charger', '#a0604a', '#4a2018'], ['dodger', '#8fa3b8', '#23283a'], ['toxic', '#b7d13a', '#5a5f1c'], ['necro', '#8f86b8', '#2a1f3d'], ['butcher', '#8aa36a', '#d9d4c7'], ['plague', '#9fd44a', '#47602a'], ['ember', '#ff8a3c', '#7a2a12'], ['frost', '#9fdcff', '#2f5f8a'], ['subject', '#b7a6d9', '#e9ecef'], ['king', '#40202a', '#5a1020']])
   ZOMBIE_LOOKS[t] = { skins: [skin], shirts: [shirt], pants: '#22242e' };
 
 const BOSS_INFO = {
@@ -79,6 +87,11 @@ function buildCustomSprites() {
   customSprite('splitter', 62, '#1f8a5a', 0.25, null, px => { px('#1a0d10', [24, 11, 1, 22]); for (let y = 13; y < 32; y += 3) px('#c2255c', [23, y, 3, 1]); });
   customSprite('crawler', 53, '#6b8f4a', 0.3);
   customSprite('ghost', 47, '#bfe3ff', 0.72);
+  customSprite('leaper', 40, '#e08a2a', 0.3, null, px => { px(K, [17, 34, 5, 4], [26, 34, 5, 4]); px('#ffb54a', [18, 35, 3, 2], [27, 35, 3, 2]); px('#ff4d2a', [18, 14, 12, 2]); px('#c92a2a', [30, 14, 4, 1], [31, 15, 4, 1]); });                            // yaylı ayaklar, alın bandı
+  customSprite('charger', 31, '#c2452a', 0.34, null, px => { px(K, [13, 9, 6, 6], [29, 9, 6, 6]); px('#f1e3c4', [14, 10, 2, 4], [16, 12, 3, 2], [32, 10, 2, 4], [29, 12, 3, 2]); px('#ff3b3b', [20, 18, 2, 1], [26, 18, 2, 1]); px('#e0b04a', [23, 22, 2, 2]); }); // boynuzlar
+  customSprite('dodger', 34, '#1c2238', 0.5, null, px => { px(K, [18, 19, 12, 5]); px('#3b4570', [18, 20, 12, 3]); px('#7df9ff', [20, 17, 2, 2], [26, 17, 2, 2]); px('#c92a4a', [29, 21, 5, 2], [32, 23, 3, 2]); });                                                  // yüz örtüsü, atkı
+  customSprite('toxic', 62, '#c8e01e', 0.45, px => { px(K, [13, 22, 5, 11], [30, 22, 5, 11]); px('#d4e63a', [14, 23, 3, 9], [31, 23, 3, 9]); }, px => { px('#5a6b10', [19, 26, 3, 3], [25, 29, 4, 3], [22, 13, 3, 2]); px('#f4ff8a', [20, 26, 1, 1], [26, 29, 2, 1], [22, 13, 1, 1]); }); // zehir tüpleri, çıbanlar
+  customSprite('necro', 33, '#3a1f66', 0.45, px => { px(K, [36, 8, 3, 30]); px('#7a5a3a', [37, 9, 1, 28]); }, px => { px(K, [17, 8, 14, 7], [16, 11, 2, 10], [30, 11, 2, 10]); px('#4a2a80', [18, 9, 12, 5], [16, 12, 1, 8], [31, 12, 1, 8]); px('#6b3fb0', [18, 9, 12, 1]); px('#8dff7a', [20, 18, 2, 2], [26, 18, 2, 2]); px(K, [34, 4, 7, 7]); px('#e8e4d4', [35, 5, 5, 4]); px(K, [36, 6, 1, 2], [38, 6, 1, 2]); }); // kukuleta, kurukafalı asa
   customSprite('butcher', 33, '#7a2a1a', 0.12, null, px => {
     px(K, [18, 25, 12, 11]); px('#d9d4c7', [19, 25, 10, 10]); px('#b8b2a2', [19, 33, 10, 2]); px('#8a1016', [20, 27, 3, 2], [25, 29, 3, 3], [21, 32, 2, 2], [27, 26]);   // önlük
     px(K, [17, 16, 14, 6]); px('#6b7078', [18, 17, 12, 4]); px('#9aa0a8', [18, 17, 12, 1]); px('#ff3b3b', [20, 18, 2, 2], [26, 18, 2, 2]);                                // demir maske
@@ -120,6 +133,7 @@ function customHitbox(z) { return z.type === 'king' && imgOk(IMG.kIdle) ? HB_BOS
 const hazards = [], eshots = [], beams = [], arcs = [];
 const ZONE_COL = { acid: '140,230,60', fire: '255,120,40', ice: '130,215,255', slam: '255,60,50', bolt: '190,130,255', hole: '200,40,90', meteor: '255,90,30' };
 // warn: uyarı süresi, dmg: vurunca hasar, pool: sonrasında yerde kalma süresi, poolDmg: içinde durunca hasar
+// owner: alanın sahibi zombi ölür ya da donarsa alan iptal olur (sıçrayan)
 function addZone(o) { if (hazards.length < 90) hazards.push({ kind: 'slam', warn: 0.8, dmg: 20, pool: 0, poolDmg: 8, ...o, max: Math.max(0.01, o.warn ?? 0.8), life: o.pool || 0 }); }
 function addShot(o) { if (eshots.length < 260) eshots.push({ r: 7, dmg: 12, life: 4, kind: 'acid', ...o }); }
 function aimShot(x, y, ang, sp, o) { addShot({ x, y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, ...o }); }
@@ -130,6 +144,7 @@ function updateHazards(dt) {
   const p = player;
   for (let i = hazards.length - 1; i >= 0; i--) {
     const h = hazards[i];
+    if (h.owner && (h.owner.dead || h.owner.frozen || freezeActive())) { h.owner.leap = null; h.owner.hop = 0; hazards.splice(i, 1); continue; }
     if (h.warn > 0) { h.warn -= dt; if (h.warn > 0) continue; zoneBurst(h); if (h.life <= 0) { hazards.splice(i, 1); continue; } }
     h.life -= dt;
     if (h.life <= 0) { hazards.splice(i, 1); continue; }
@@ -240,15 +255,15 @@ const freezeActive = () => (player.buffs && player.buffs.freeze > 0);
 // Her zombinin ortak durumu: yanma, donma. true dönerse o karede hareket etmez.
 function zombieStatus(z, dt) {
   if (z.burnT > 0) {
-    z.burnT -= dt; z.hp -= z.burnDps * dt;
+    z.burnT -= dt; z.hp -= z.burnDps * dt; z.sinceHit = 0;
     if (Math.random() < dt * 9) addParticle({ kind: 5, x: z.x + rand(-8, 8), y: z.y - rand(8, 40), vx: 0, vy: -50, life: 0.35, max: 0.35, size: 9, grow: -8, drag: 1, color: pick(FIRE_COLORS) });
     if (z.hp <= 0) { killZombie(z); return true; }
   }
-  z.slowT -= dt; z.haste -= dt;
+  z.slowT -= dt; z.haste -= dt; mutationTick(z, dt); // js/balance.js
   if (freezeActive() && !z.boss) { z.vx = z.vy = 0; return true; }
   return false;
 }
-function zombieSpeedMul(z) { return (z.slowT > 0 ? (z.boss ? 0.85 : 0.6) : 1) * (z.haste > 0 ? 1.45 : 1) * (z.boss && freezeActive() ? 0.5 : 1); }
+function zombieSpeedMul(z) { return (z.slowT > 0 ? (z.boss ? 0.85 : 0.6) : 1) * (z.haste > 0 ? 1.45 : 1) * (z.mut === 'frenzied' && z.hp < z.maxHp * 0.5 ? FRENZY_SPEED : 1) * (z.boss && freezeActive() ? 0.5 : 1); }
 function keepAway(z, dist) { // menzilli türler: mesafesini korur
   const dx = player.x - z.x, dy = player.y - z.y, d = Math.hypot(dx, dy) || 1;
   if (d > dist * 1.15 || !z.direct) return null;
@@ -264,14 +279,14 @@ function zombieBrain(z, dt) {
     case 'spitter':
       z.cd = (z.cd ?? rand(0.6, 2)) - dt;
       if (z.cd <= 0 && p.alive && d < T.range && navLOS(z.x, z.y, p.x, p.y)) {
-        z.cd = T.cooldown * rand(0.85, 1.2); const h = zombieHitbox(z, _hz), ph = playerHitbox(p, _hp);
-        aimShot(h.x, h.y, Math.atan2(ph.y - h.y, ph.x - h.x), T.shotSpeed, { dmg: T.shotDamage, life: 1.8, r: 8 }); Sound.synth('spit');
+        z.cd = T.cooldown * rand(0.85, 1.2) * z.cdMul; const h = zombieHitbox(z, _hz), ph = playerHitbox(p, _hp);
+        aimShot(h.x, h.y, Math.atan2(ph.y - h.y, ph.x - h.x), T.shotSpeed, { dmg: T.shotDamage * z.dmgMul, life: 1.8, r: 8 }); Sound.synth('spit');
       }
       return keepAway(z, T.keep);
     case 'screamer':
       z.cd = (z.cd ?? rand(1.5, 4)) - dt;
       if (z.cd <= 0 && d < 700) {
-        z.cd = T.cooldown; Sound.synth('scream');
+        z.cd = T.cooldown * z.cdMul; Sound.synth('scream');
         addParticle({ kind: 2, x: z.x, y: z.y - 24, vx: 0, vy: 0, life: 0.6, max: 0.6, size: 10, grow: T.range * 1.6, color: '#c77dff', drag: 0 });
         for (const o of zombies) if (!o.dead && !o.boss && o !== z && Math.hypot(o.x - z.x, o.y - z.y) < T.range) { o.haste = T.haste; o.hp = Math.min(o.maxHp, o.hp + o.maxHp * 0.12); }
       }
@@ -280,6 +295,58 @@ function zombieBrain(z, dt) {
       if (z.fuse > 0) { z.fuse -= dt; z.hitFlash = Math.floor(z.fuse * 20) % 2 ? 0.05 : 0; if (z.fuse <= 0) killZombie(z); return { vx: dx / d * 40, vy: dy / d * 40 }; }
       if (d < 72 && p.alive) { z.fuse = T.fuse; Sound.synth('fuse'); }
       return null;
+    case 'leaper': return leaperBrain(z, T, dt, dx, dy, d);
+    case 'charger': {
+      const move = dashStates(z, dt, dx, dy, d); if (move) return z.state === 'recover' ? { vx: 0, vy: 0 } : move; // sersemken durur
+      z.cd = (z.cd ?? rand(0.8, 2.5)) - dt;
+      if (z.cd <= 0 && p.alive && d < T.range && d > T.minRange && navLOS(z.x, z.y, p.x, p.y)) { z.cd = T.cooldown * rand(0.85, 1.2) * z.cdMul; bossDash(z, dx, dy, d, { windup: T.windup, speed: T.dashSpeed, dur: T.dashTime, recover: T.daze }); }
+      return null;
+    }
+    case 'dodger': {
+      z.cd = (z.cd ?? rand(0.2, 1)) - dt;
+      if (z.dodgeT > 0) {
+        z.dodgeT -= dt;
+        if (Math.random() < 0.6) addParticle({ kind: 3, x: z.x, y: z.y - 20, vx: 0, vy: 0, life: 0.25, max: 0.25, size: 12, grow: -20, color: '#3b4570', drag: 2 });
+        return { vx: -dy / d * T.dodgeSpeed * z.dodgeDir + dx / d * 60, vy: dx / d * T.dodgeSpeed * z.dodgeDir + dy / d * 60 };
+      }
+      if (z.cd <= 0 && p.alive && d < T.range && d > T.minRange) { // nişan üstündeyse yana kaçar
+        const off = lerpAngle(0, Math.atan2(-dy, -dx) - p.angle, 1);
+        if (Math.abs(off) < 0.14) { z.cd = T.cooldown * rand(0.8, 1.3) * z.cdMul; z.dodgeT = T.dodgeTime; z.dodgeDir = Math.random() < 0.5 ? 1 : -1; }
+      }
+      return null;
+    }
+    case 'necro':
+      if (z.raiseT > 0) {
+        z.raiseT -= dt; z.face = dx > 0 ? 1 : -1;
+        if (Math.random() < 0.5) addParticle({ kind: 5, x: z.x + rand(-26, 26), y: z.y - rand(0, 60), vx: 0, vy: -60, life: 0.4, max: 0.4, size: 8, grow: -8, drag: 1, color: '141,255,122' }); // tür 5: 'r,g,b'
+        if (z.raiseT <= 0) summonAround(z, 'crawler', T.raise, 64);
+        return { vx: 0, vy: 0 };
+      }
+      z.cd = (z.cd ?? rand(1.5, 3.5)) - dt; z.casts ??= T.casts;
+      if (z.cd <= 0 && z.casts > 0 && p.alive && d < T.range && zombies.filter(o => o.type === 'crawler' && !o.dead).length < T.brood) { z.cd = T.cooldown * rand(0.85, 1.2) * z.cdMul; z.casts--; z.raiseT = T.cast; Sound.synth('summon'); }
+      return keepAway(z, T.keep);
+  }
+  return null;
+}
+const passesWalls = z => z.type === 'ghost' || z.hop > 0;
+function leaperBrain(z, T, dt, dx, dy, d) { // çömelir, ineceği yeri işaretler, oraya sıçrar
+  const p = player, l = z.leap;
+  if (l) {
+    l.t += dt;
+    if (l.t < T.crouch) { z.face = l.x > z.x ? 1 : -1; return { vx: 0, vy: 0 }; }
+    const left = T.crouch + T.air - l.t;
+    if (left <= 0) { z.leap = null; z.hop = 0; z.x = l.x; z.y = l.y; return { vx: 0, vy: 0 }; }
+    z.hop = Math.max(0.1, Math.sin((1 - left / T.air) * Math.PI) * 90);
+    return { vx: (l.x - z.x) / Math.max(left, dt), vy: (l.y - z.y) / Math.max(left, dt) };
+  }
+  z.cd = (z.cd ?? rand(0.5, 2.5)) - dt;
+  if (z.cd <= 0 && p.alive && d < T.range && d > T.minRange && hazards.length < 90) {
+    const to = lead(0.4); z.cd = 0.4;
+    if (!pointInObstacles(to.x, to.y, z.r + 4)) {
+      z.cd = T.cooldown * rand(0.85, 1.25) * z.cdMul; z.leap = { t: 0, x: to.x, y: to.y }; Sound.synth('swing');
+      addZone({ x: to.x, y: to.y, r: T.landR, kind: 'slam', warn: T.crouch + T.air, dmg: T.landDamage * z.dmgMul, owner: z });
+      return { vx: 0, vy: 0 };
+    }
   }
   return null;
 }
@@ -290,7 +357,8 @@ function shieldBlocks(z, dirx, diry, kb) {
 }
 // Ölünce olanlar (altın, öfke ve başarımlar arsenal.js'te)
 function zombieDeath(z) {
-  if (z.type === 'bomber') { const T = C.zombies.bomber; queueExplosion(z.x, z.y - 14, { radius: T.blast, damage: T.blastDamage, type: 'rocket', shake: 9, kb: 5, playerDamage: T.playerDamage }, 0.02); }
+  if (z.type === 'bomber') { const T = C.zombies.bomber; queueExplosion(z.x, z.y - 14, { radius: T.blast, damage: T.blastDamage, type: 'rocket', shake: 9, kb: 5, playerDamage: T.playerDamage * z.dmgMul }, 0.02); }
+  if (z.type === 'toxic') { const T = C.zombies.toxic; addZone({ x: z.x, y: z.y, r: T.poolR, kind: 'acid', warn: 0.4, dmg: 0, pool: T.pool, poolDmg: T.poolDamage * z.dmgMul }); Sound.synth('spit'); }
   if (z.type === 'splitter') for (let i = 0; i < C.zombies.splitter.pieces; i++) { const c = spawnZombie('crawler', clamp(z.x + rand(-22, 22), 20, WW - 20), clamp(z.y + rand(-22, 22), 20, WH - 20)); c.kbx = rand(-260, 260); c.kby = rand(-260, 260); }
 }
 
@@ -308,10 +376,9 @@ function shotFan(z, n, spread, sp, o) { const h = zombieHitbox(z, _hz), ph = pla
 function lead(t) { return { x: clamp(player.x + player.vx * t, 30, WW - 30), y: clamp(player.y + player.vy * t, 30, WH - 30) }; } // oyuncunun gideceği yer
 function addBeam(z, o) { const h = zombieHitbox(z, _hz), ph = playerHitbox(player, _hp); beams.push({ z, ang: Math.atan2(ph.y - h.y, ph.x - h.x) - Math.sign(o.rot) * 0.7, n: 1, rot: 0.8, warn: 0.9, life: 2.4, w: 18, len: 900, dmg: 20, col: '110,227,255', ...o }); }
 
-function bossBrain(z, dt, dx, dy, d) {
-  const p = player;
-  if (!z.enraged && z.hp < z.maxHp * 0.5) { z.enraged = true; showBanner(bossName(z.type) + L(' ÖFKELENDİ!', ' IS ENRAGED!'), L('Daha hızlı ve daha sık saldırıyor', 'Attacks are faster and more frequent'), 1.8, '#ff6b6b'); }
-  const rage = z.enraged ? 0.68 : 1, P = z.dashP;
+// Atılma durumları (boss'lar ve boğa): uyarı -> atılma -> toparlanma. Atılmıyorsa null
+function dashStates(z, dt, dx, dy, d) {
+  const P = z.dashP;
   switch (z.state) {
     case 'windup':
       z.timer -= dt;
@@ -325,8 +392,15 @@ function bossBrain(z, dt, dx, dy, d) {
       if (z.timer <= 0) { if ((P.again || 0) > 0) { z.dashP = { ...P, windup: 0.42, again: P.again - 1 }; z.state = 'windup'; z.timer = 0.42; } else { z.state = 'recover'; z.timer = P.recover; } }
       return { vx: z.dirX * P.speed, vy: z.dirY * P.speed };
     case 'recover': z.timer -= dt; if (z.timer <= 0) z.state = 'chase'; return { vx: dx / d * z.speed * 0.3, vy: dy / d * z.speed * 0.3 };
-    case 'cast': z.timer -= dt; z.face = dx > 0 ? 1 : -1; if (z.timer <= 0) { z.state = 'chase'; const f = z.castFn; z.castFn = null; if (f && p.alive) f(); } return { vx: 0, vy: 0 };
   }
+  return null;
+}
+function bossBrain(z, dt, dx, dy, d) {
+  const p = player;
+  if (!z.enraged && z.hp < z.maxHp * 0.5) { z.enraged = true; showBanner(bossName(z.type) + L(' ÖFKELENDİ!', ' IS ENRAGED!'), L('Daha hızlı ve daha sık saldırıyor', 'Attacks are faster and more frequent'), 1.8, '#ff6b6b'); }
+  const rage = z.enraged ? 0.68 : 1, move = dashStates(z, dt, dx, dy, d);
+  if (move) return move;
+  if (z.state === 'cast') { z.timer -= dt; z.face = dx > 0 ? 1 : -1; if (z.timer <= 0) { z.state = 'chase'; const f = z.castFn; z.castFn = null; if (f && p.alive) f(); } return { vx: 0, vy: 0 }; }
   z.atk = (z.atk ?? 1.6) - dt;
   if (p.alive && z.atk <= 0 && d < 1000) z.atk = BOSS_AI[z.type](z, dx, dy, d) * rage;
   return C.zombies[z.type].keep ? keepAway(z, C.zombies[z.type].keep) : null;
@@ -404,7 +478,11 @@ function twinDeath(z) {
 
 /* ---------- Sprite üstü ayrıntılar: kalkan, seçkin halesi, boss auraları ---------- */
 function drawZombieBack(z) { // sprite'tan önce
-  if (z.elite) { const s = z.r * 5; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.45 + 0.15 * Math.sin(performance.now() / 160 + z.id); ctx.drawImage(glowSprite('255,212,59'), z.x - s / 2, z.y - 24 - s / 2, s, s); ctx.restore(); }
+  if (z.elite) { const s = z.r * 5; ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.45 + 0.15 * Math.sin(performance.now() / 160 + z.id); ctx.drawImage(glowSprite('255,212,59'), z.x - s / 2, z.y - 24 - s / 2, s, s); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; }
+  if (z.mut) { // ayaklarının altında renkli halka: çimende parıltıdan daha iyi seçilir
+    ctx.strokeStyle = 'rgba(0,0,0,0.55)'; ctx.lineWidth = 6; ctx.beginPath(); ctx.ellipse(z.x, z.y, z.r * 1.7, z.r * 0.75, 0, 0, TAU); ctx.stroke(); ctx.strokeStyle = `rgb(${MUTATIONS[z.mut].glow})`; ctx.lineWidth = 3; ctx.stroke();
+    const s = z.r * 5.5, hot = z.mut === 'frenzied' && z.hp < z.maxHp * 0.5; ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = hot ? 0.9 : 0.5; ctx.drawImage(glowSprite(MUTATIONS[z.mut].glow), z.x - s / 2, z.y - 24 - s / 2, s, s); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+  }
   const aura = { ember: '255,120,40', frost: '120,210,255', subject: '150,100,255', king: '255,40,90', plague: '140,230,60' }[z.type];
   if (aura) { const s = z.r * (z.type === 'king' ? 9 : 6.5) * (1 + 0.06 * Math.sin(performance.now() / 200)); ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.5; ctx.drawImage(glowSprite(aura), z.x - s / 2, z.y - z.r * 1.8 - s / 2, s, s); ctx.restore(); }
 }
@@ -415,6 +493,7 @@ function drawZombieFront(z) {
     ctx.fillStyle = '#7f9cc4'; ctx.fillRect(x - w / 2, y, w, 4); ctx.fillStyle = 'rgba(190,225,255,0.75)'; ctx.fillRect(x - w / 2 + 3, y + 8, Math.max(2, w - 6), 7);
   }
   if (z.haste > 0 && !z.boss) { ctx.fillStyle = '#c77dff'; const t = performance.now() / 120; for (let i = 0; i < 2; i++) ctx.fillRect(z.x - 8 + i * 12, z.y - 74 - ((t + i * 3) % 6), 4, 4); }
+  if (z.type === 'charger' && z.state === 'recover') { const t = performance.now() / 220; ctx.fillStyle = '#ffd43b'; for (let i = 0; i < 3; i++) ctx.fillRect(z.x + Math.cos(t + i * TAU / 3) * 18 - 2, z.y - 74 + Math.sin(t + i * TAU / 3) * 6 - 2, 5, 5); } // sersem yıldızları
   if (state !== 'playing') return; // duraklatınca efekt birikmesin
   if (z.type === 'subject' && arcs.length < 40 && Math.random() < 0.25) { const s = C.sprites.subject; arcs.push({ pts: zigzag(z.x - 14 * s, z.y - 32 * s, z.x + 14 * s, z.y - 32 * s), life: 0.08, max: 0.08, col: '#6fe3ff', w: 2 }); }
   if (z.type === 'ember' && Math.random() < 0.4) addParticle({ kind: 5, x: z.x + rand(-25, 25), y: z.y - rand(50, 150), vx: 0, vy: -70, life: 0.4, max: 0.4, size: 12, grow: -10, drag: 1, color: pick(FIRE_COLORS) });
