@@ -8,13 +8,13 @@ const DIFFS = {
   hard:   { name: () => L('Zor', 'Hard'),     hp: 1.3, dmg: 1.4,  count: 1.2, score: 1.5 },
 };
 // unlock: hangi zombi türü kaçıncı dalgadan itibaren çıkar
-const UNLOCK_FAST = { runner: 2, spitter: 3, bomber: 4, tank: 5, shield: 6, splitter: 7, screamer: 8, ghost: 9 };
+const UNLOCK_FAST = { runner: 2, spitter: 3, bomber: 4, tank: 5, shield: 6, splitter: 7, screamer: 8, ghost: 9, leaper: 4, toxic: 6, charger: 7, dodger: 8, necro: 9 };
 const MODES = {
   story: {
     name: () => L('Hikâye', 'Story'), tag: () => L('5 bölüm, 20 dalga, 7 boss.', '5 chapters, 20 waves, 7 bosses.'),
     desc: () => L('Karaorman\'da güneş üç gündür doğmuyor. Kapıyı bul, geceyi bitir.', 'The sun has not risen over Blackwood for three days. Find the Gate, end the night.'),
     total: 20, count: n => 22 + 5.6 * n, picks: 1, firstPicks: 1,
-    unlock: { runner: 2, spitter: 5, tank: 6, splitter: 7, bomber: 9, shield: 10, screamer: 13, ghost: 17 },
+    unlock: { runner: 2, spitter: 5, tank: 6, splitter: 7, bomber: 9, shield: 10, screamer: 13, ghost: 17, leaper: 3, toxic: 11, charger: 14, dodger: 15, necro: 18 },
     bosses: { 4: ['butcher'], 8: ['plague'], 12: ['ember', 'frost'], 16: ['subject'], 20: ['boss'] }, // 20: Azrail, ardından Kapının Efendisi
     bossHp: (n, t) => (t === 'boss' ? 1.5 : 1),
   },
@@ -45,7 +45,7 @@ const MODES = {
   blitz: {
     name: () => L('5 Dakika', '5 Minutes'), tag: () => '',
     desc: () => L('Akın hiç durmaz. 5 dakika dayan, olabildiğince çok puan topla.', 'The horde never lets up. Last 5 minutes and score as much as you can.'),
-    total: 5, count: () => 400, waveTime: 60, unlock: { runner: 1, bomber: 1, spitter: 2, tank: 2, splitter: 3, shield: 3, screamer: 4, ghost: 4 },
+    total: 5, count: () => 400, waveTime: 60, unlock: { runner: 1, bomber: 1, spitter: 2, tank: 2, splitter: 3, shield: 3, screamer: 4, ghost: 4, leaper: 2, toxic: 3, charger: 3, dodger: 4, necro: 5 },
     bosses: { 3: ['butcher'], 5: ['plague'] }, bossHp: () => 0.9, picks: 1, firstPicks: 2, pace: 0.6,
   },
 };
@@ -124,7 +124,8 @@ function rollMutator(n) {
 }
 
 /* ---------- Dalga planı ---------- */
-const TYPE_WEIGHT = { runner: 0.28, spitter: 0.1, bomber: 0.09, tank: 0.1, shield: 0.09, splitter: 0.08, screamer: 0.035, ghost: 0.1 };
+const TYPE_WEIGHT = { runner: 0.28, spitter: 0.1, bomber: 0.09, tank: 0.1, shield: 0.09, splitter: 0.08, screamer: 0.035, ghost: 0.1, leaper: 0.09, toxic: 0.08, charger: 0.07, dodger: 0.07, necro: 0.03 };
+const SPECIAL_MAX = 0.85; // özel türlerin toplam payı: sıradan zombiler hep kalır, listenin sonundaki türler de çıkabilir
 const TYPE_HINT = {
   runner:   () => L('Koşucular geliyor: hızlı ama kırılgan', 'Runners incoming: fast but fragile'),
   tank:     () => L('Tanklar geliyor: yavaş ve çok dayanıklı', 'Tanks incoming: slow and very tough'),
@@ -134,6 +135,11 @@ const TYPE_HINT = {
   splitter: () => L('Bölünenler geliyor: ölünce üçe ayrılırlar', 'Splitters incoming: they burst into three'),
   screamer: () => L('Çığırtkanlar geliyor: önce onları öldür', 'Screamers incoming: kill them first'),
   ghost:    () => L('Hayaletler geliyor: engeller onları durdurmaz', 'Ghosts incoming: obstacles will not stop them'),
+  leaper:   () => L('Sıçrayanlar geliyor: işaretli yerden çekil', 'Leapers incoming: get off the marked spot'),
+  toxic:    () => L('Zehirliler geliyor: öldükleri yer asit olur', 'Toxic zombies incoming: they leave acid where they die'),
+  charger:  () => L('Boğalar geliyor: kırmızı hattan çık', 'Chargers incoming: leave the red lane'),
+  dodger:   () => L('Sinsiler geliyor: nişan alınca kaçarlar', 'Dodgers incoming: they sidestep your aim'),
+  necro:    () => L('Ölü Çağıranlar geliyor: önce onları öldür', 'Necromancers incoming: kill them first'),
 };
 function bossTypesFor(n) { const m = M(); return m.bossesFor ? m.bossesFor(n) : (m.bosses && m.bosses[n]) || []; }
 function buildQueue(n) {
@@ -148,6 +154,8 @@ function buildQueue(n) {
     if (n === m.unlock[t]) w *= 1.6; // yeni tanıtılan tür o dalgada daha sık
     return [t, w];
   });
+  const sum = weights.reduce((a, b) => a + b[1], 0);
+  if (sum > SPECIAL_MAX) for (const e of weights) e[1] *= SPECIAL_MAX / sum;
   const q = [];
   for (let i = 0; i < count; i++) {
     let r = Math.random(), type = 'normal';
@@ -164,11 +172,11 @@ function startWave(n) {
   game.waveClock = M().waveTime || 0; game.bossHitless = true;
   if (world.barrels.length < C.barrels.count) spawnBarrels(Math.min(6, C.barrels.count - world.barrels.length)); // patlayan variller yenilenir
   deployTurrets();
-  const bosses = bossTypesFor(n), fresh = Object.keys(M().unlock).find(t => M().unlock[t] === n && n > 1);
+  const bosses = bossTypesFor(n), fresh = Object.keys(M().unlock).filter(t => M().unlock[t] === n && n > 1).slice(0, 2);
   let title = L('DALGA ', 'WAVE ') + n, sub = '', col = '#ffffff';
   if (bosses.length) { sub = bosses.map(bossName).join(L(' ve ', ' and ')) + L(' yaklaşıyor!', bosses.length > 1 ? ' are coming!' : ' is coming!'); col = '#ff6b6b'; }
   else if (game.mutator) { const mu = MUTATORS[game.mutator]; title += ' · ' + mu.name(); sub = mu.sub(); col = '#e599f7'; }
-  else if (fresh) sub = TYPE_HINT[fresh]();
+  else if (fresh.length) sub = fresh.map(t => TYPE_HINT[t]()).join(' · ');
   else if (n === 1) sub = L('Hayatta kal!', 'Survive!');
   showBanner(title, sub, 2.6, col);
   Sound.play('wave');
@@ -176,6 +184,7 @@ function startWave(n) {
   saveRun();
 }
 // Zombi gücü: uzun modlarda hız sınırsız artmasın
-function waveHpMul(n) { const m = M(); return (1 + C.waves.hpGrowth * (m.flat ? m.flat * (n - 1) : m.waveTime ? 1.6 * (n - 1) : n - 1)) * D().hp * (n > 20 ? 1 + 0.06 * (n - 20) : 1); }
+function waveLevel(n) { const m = M(); return m.flat ? m.flat * (n - 1) : m.waveTime ? 1.6 * (n - 1) : n - 1; } // kısa modlarda dalga daha çok sayılır
+function waveHpMul(n) { return (1 + (RULES.modern ? RULES.hpGrowth : C.waves.hpGrowth) * waveLevel(n)) * D().hp * (n > 20 ? 1 + 0.06 * (n - 20) : 1); }
 function waveSpeedMul(n) { return Math.min(1.45, 1 + C.waves.speedGrowth * (n - 1)) * (game.mutator === 'swift' ? 1.25 : 1); }
 function spawnProgress(n) { const t = totalWaves(); return clamp((n - 1) / Math.max(1, Math.min(t, game.mode === 'classic' ? t : 12) - 1), 0, 1); }

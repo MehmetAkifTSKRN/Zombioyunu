@@ -21,7 +21,12 @@ Doom tarzı, hızlı tempolu, kuş bakışı bir zombi hayatta kalma oyunu. Kuru
 
 - **6 yeni boss:** Kasap, Veba Ana, Köz ve Ayaz (ikizler), Denek-13, Kapının Efendisi (üç evreli). Azrail de geri dönüyor.
 - **Hikâye:** Karaorman'da güneş üç gündür doğmuyor. Korucu Deniz, telsizdeki Dr. Elif'in yönlendirmesiyle Kapı'yı arar. Sahneler kısa ve geçilebilir.
-- **Yeni zombiler:** tükürenler, patlayanlar, kalkanlılar, çığırtkanlar, bölünenler, hayaletler ve altın haleli seçkinler.
+- **Yeni zombiler:** tükürenler, patlayanlar, kalkanlılar, çığırtkanlar, bölünenler, hayaletler, sıçrayanlar, boğalar, sinsiler, zehirliler, ölü çağıranlar ve altın haleli seçkinler.
+- **Her dalgada güçlenen zombiler:** can ve hızın yanında hasarları artar, daha sık saldırırlar. 4. dalgadan sonra mutantlar çıkar: mavi halka zırhlı, kırmızı halka yaralanınca hızlanır, yeşil halka rahat bırakılırsa iyileşir.
+- **Zorlaşan nişan:** seri atış ve koşmak mermileri dağıtır. Nişangâhın çevresindeki çizgiler gerçek dağılmayı gösterir.
+- **Silah kartları:** AK-47, KAR98, MP5, Magnum, alev makinesi ve tesla için üçer seviyelik kartlar.
+- **Özellik sınırı:** bir oyunda en fazla 8 farklı özellik alınabilir. Dolunca yalnızca onlar yükselir.
+- Klasik mod bu değişikliklerden etkilenmez: özgün silahlar, özellikler ve zombiler. Yeni dengenin bütün ayarları `js/balance.js` dosyasında.
 - **Yeni silahlar:** MP5, Magnum .45, alev makinesi, tesla tüfeği. Dalga aralarındaki kara borsadan altınla alınır.
 - **El bombası** (`G`), **öfke** (`F`), taret, yerden toplanan güçlendiriciler ve 8 yeni özellik kartı.
 - **5 bölge:** orman, bataklık, kar, istasyon, Kapı. Her birinin kendi zemini ve havası var.

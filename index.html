@@ -313,10 +313,13 @@
       <p data-en="Execute glowing zombies to get health back.">Parlayan zombiyi infaz et, can kazan.</p>
       <p data-en="Rage: use it when the red bar is full.">Öfke: kırmızı çubuk dolunca kullan.</p>
       <p data-en="Shield bearers stop light bullets: flank them or use heavy weapons and explosives.">Kalkanlılar hafif mermiyi keser: arkalarına geç ya da ağır silah ve patlayıcı kullan.</p>
+      <p data-en="Aim: running and holding fire spread your shots. Stop and fire short bursts.">Nişan: koşmak ve basılı tutmak mermileri dağıtır. Dur ve kısa kısa ateş et.</p>
+      <p data-en="Mutants have a colored ring: blue is armored, red speeds up when hurt, green heals if left alone.">Mutantların ayağında renkli halka olur: mavi zırhlı, kırmızı yaralanınca hızlanır, yeşil rahat bırakılırsa iyileşir.</p>
     </div>
     <div class="box">
       <h3 data-en="LOOT AND SAVING">GANİMET VE KAYIT</h3>
       <p data-en="Kills earn coins. Spend them in the shop between waves.">Öldürdükçe altın kazanırsın. Dalga arasında kara borsada harca.</p>
+      <p data-en="You can hold 8 different perks per run. Once full, you can only upgrade those.">Bir oyunda en fazla 8 farklı özellik alabilirsin. Dolunca yalnızca onları yükseltirsin.</p>
       <p data-en="Glowing orbs: triple damage, freeze, nuke, shield...">Parlayan küreler: üç kat hasar, dondurma, bomba, kalkan...</p>
       <p data-en="The game saves itself. If it closes suddenly, you can continue where you left off.">Oyun kendini kaydeder. Aniden kapanırsa kaldığın yerden devam edersin.</p>
     </div>
@@ -1408,7 +1411,7 @@ const UPGRADE_BY_ID = Object.fromEntries(UPGRADES.map(u => [u.id, u]));
 
 // Ağırlıklı rastgele 3 farklı özellik seç
 function rollUpgrades() {
-  const pool = UPGRADES.filter(u => (player.levels[u.id] || 0) < u.max);
+  const pool = UPGRADES.filter(canOffer); // seviye ve özellik yeri sınırı (js/balance.js)
   const picks = [];
   while (picks.length < 3 && pool.length) {
     let total = 0;
@@ -1418,7 +1421,7 @@ function rollUpgrades() {
     idx = Math.min(idx, pool.length - 1);
     picks.push(pool[idx]); pool.splice(idx, 1);
   }
-  return picks;
+  return fillSupplies(picks);
 }
 
 /* ---------- Özellik simgeleri: hepsi kodla çizilir (100x100 koordinat) ---------- */
@@ -1742,6 +1745,8 @@ function spawnZombie(type, x, y) {
     z.meleeCd = 1.5; z.summonCd = 4; z.swings = 0;
     wave.bosses.push(z);
   }
+  z.dmgMul = isBoss ? 1 : waveDamageMul(n); z.cdMul = isBoss ? 1 : waveCooldownMul(n); z.damage *= z.dmgMul; // dalgayla güçlenme (js/balance.js)
+  mutateZombie(z, n);
   if (type === 'minion') z.appearT = t.appearTime; // belirme animasyonu
   zombies.push(z);
   return z;
@@ -1841,7 +1846,7 @@ function updateZombies(dt) {
         const L = C.zombies.lunge;
         z.lungeCd = (z.lungeCd ?? rand(0, 1.5)) - dt;
         if (z.lunge > 0) { z.lunge -= dt; spd *= L.speedMul; turn *= 2; }
-        else if (z.lungeCd <= 0 && z.direct && p.alive && Math.hypot(p.x - z.x, p.y - z.y) < L.range) { z.lunge = L.time; z.lungeCd = L.cooldown * rand(0.8, 1.3); }
+        else if (z.lungeCd <= 0 && z.direct && p.alive && Math.hypot(p.x - z.x, p.y - z.y) < L.range) { z.lunge = L.time; z.lungeCd = L.cooldown * rand(0.8, 1.3) * z.cdMul; }
       }
       const dvx = d > 0.001 ? dx / d * spd : 0, dvy = d > 0.001 ? dy / d * spd : 0;
       const k = 1 - Math.exp(-turn * dt);
@@ -1849,8 +1854,8 @@ function updateZombies(dt) {
     }
     z.x += (z.vx + z.kbx) * dt; z.y += (z.vy + z.kby) * dt;
     const kd = Math.exp(-9 * dt); z.kbx *= kd; z.kby *= kd;
-    const hit = z.type === 'ghost' ? false : resolveStatic(z); // hayaletler engellerden geçer
-    if (z.type !== 'ghost') resolveBarrels(z);
+    const hit = passesWalls(z) ? false : resolveStatic(z); // hayaletler ve havadaki sıçrayanlar engellerden geçer
+    if (!passesWalls(z)) resolveBarrels(z);
     clampBounds(z);
     if (hit && z.state === 'dash') { z.state = 'recover'; z.timer = z.dashP ? z.dashP.recover : C.zombies.boss.recoverTime; shake = Math.max(shake, 7); }
     // Takılma kontrolü: yarım saniyede 10 px'ten az ilerleyen zombi yana kayar; uzun süre takılırsa ekran dışında yeniden doğar
@@ -1907,7 +1912,7 @@ function separateZombies() {
         damagePlayer(z.damage * (z.state === 'dash' ? 1.5 : 1), z.x, z.y);
       }
     }
-    if (z.type !== 'ghost') { resolveStatic(z); resolveBarrels(z); }
+    if (!passesWalls(z)) { resolveStatic(z); resolveBarrels(z); }
     clampBounds(z);
   }
 }
@@ -1915,7 +1920,7 @@ function separateZombies() {
 function hitZombie(z, dmg, dirx, diry, kbMul, isCrit, hx, hy) {
   if (z.dead) return;
   dmg = modifyHit(z, dmg, dirx, diry, kbMul); // kalkan, yakıcı/dondurucu mermi, öfke, üç kat hasar (js/arsenal.js)
-  z.hp -= dmg; z.hitFlash = 0.09;
+  z.hp -= dmg; z.hitFlash = 0.09; z.sinceHit = 0;
   z.lastDx = dirx; z.lastDy = diry; // ölünce kan izi bu yöne uzar
   const kb = C.player.baseKnockback * kbMul / z.mass;
   z.kbx += dirx * kb; z.kby += diry * kb;
@@ -2065,7 +2070,7 @@ function updateBullets(dt) {
             hitZombie(z, b.dmg, dx, dy, (b.kb ?? 1) * player.stats.knockback, b.crit, b.x, b.y);
             if (b.kind === 'sniper') addHitStop(C.weapons.sniper.hitstop);
           }
-          if (b.kind === 'flame') igniteZombie(z, C.weapons.flame.burn * player.stats.damageMult, C.weapons.flame.burnTime);
+          if (b.kind === 'flame') igniteZombie(z, C.weapons.flame.burn * flameBurn(player) * player.stats.damageMult, C.weapons.flame.burnTime);
           else if (player.stats.explosive > 0) explode(b.x, b.y, b.dmg, z);
           if (b.hits.length > b.pierce) { dead = true; break; }
         }
@@ -2365,27 +2370,28 @@ function noAmmo(w) {
   }
 }
 function startReload() {
-  const p = player, w = p.weapon, Wc = C.weapons[w];
-  if (!p.alive || p.reload || p.switchT > 0 || p.mag[w] >= Wc.mag || p.ammo[w] <= 0) return false;
-  p.reload = { w, t: 0, dur: Wc.reloadTime };
+  const p = player, w = p.weapon;
+  if (!p.alive || p.reload || p.switchT > 0 || p.mag[w] >= magSize(p, w) || p.ammo[w] <= 0) return false;
+  p.reload = { w, t: 0, dur: reloadTime(p, w) };
   Sound.synth('reload');
   return true;
 }
 function updateWeapon(dt) {
   const p = player;
+  updateBloom(p, dt); // nişan toparlanır (js/balance.js)
   if (p.switchT > 0) p.switchT -= dt;
   if (p.shootAnim) p.shootAnim.t += dt;
   if (p.reload) {
     p.reload.t += dt;
     if (p.reload.t >= p.reload.dur) {
-      const w = p.reload.w, take = Math.min(C.weapons[w].mag - p.mag[w], p.ammo[w]);
+      const w = p.reload.w, take = Math.min(magSize(p, w) - p.mag[w], p.ammo[w]);
       p.mag[w] += take;
       if (p.ammo[w] !== Infinity) p.ammo[w] -= take;
       p.reload = null; Sound.synth('reloadEnd');
     }
   }
 }
-function fireRate(p) { return C.weapons[p.weapon].fireRate * p.stats.fireRateMult * (p.rageT > 0 ? C.rage.fireRate : 1); }
+function fireRate(p) { return C.weapons[p.weapon].fireRate * gunRate(p, p.weapon) * p.stats.fireRateMult * (p.rageT > 0 ? C.rage.fireRate : 1); }
 function fireWeapon() {
   const p = player, w = p.weapon;
   if (p.reload || p.switchT > 0) return false;
@@ -2400,6 +2406,7 @@ function fireWeapon() {
   else if (w === 'tesla') shootTesla();
   else if (w === 'rocket') shootRocket();
   else shootGun(w);
+  addBloom(p, w); // seri atış dağılmayı artırır
   if (WSPR[w]) p.shootAnim = { t: 0, dur: Math.min(WSPR[w].shoot[3] / C.weaponAnim.shootFps, 1 / fireRate(p)) };
   ejectCasing(p, w);
   if (p.mag[w] <= 0 && p.ammo[w] > 0) startReload();
@@ -2423,17 +2430,18 @@ function shootGun(w) {
   const pistol = w === 'pistol';
   const spreadN = pistol ? 1 + 2 * s.spread : 1, step = 0.17, par = pistol ? s.parallel : 1;
   const speed = Wc.bulletSpeed * s.velocityMult, life = (Wc.range * s.velocityMult) / speed;
-  const ca = Math.cos(p.angle), sa = Math.sin(p.angle), mz = gunMuzzle(p);
+  const ca = Math.cos(p.angle), sa = Math.sin(p.angle), mz = gunMuzzle(p), aim = (Wc.spread || 0) + aimExtra(p, w), critC = gunCrit(p, w);
   for (let i = 0; i < spreadN; i++) {
-    const a = p.angle + (i - (spreadN - 1) / 2) * step + rand(-1, 1) * (Wc.spread || 0);
+    const a = p.angle + (i - (spreadN - 1) / 2) * step + rand(-1, 1) * aim;
     const c = Math.cos(a), sn = Math.sin(a);
     for (let j = 0; j < par; j++) {
-      const off = (j - (par - 1) / 2) * 9, crit = Math.random() < s.crit;
+      const off = (j - (par - 1) / 2) * 9, crit = Math.random() < critC;
+      const extra = RULES.modern && (j > 0 || i !== (spreadN - 1) / 2) ? RULES.extraPistolDamage : 1; // kartla gelen ek mermi
       bullets.push({
         kind: w === 'sniper' ? 'sniper' : pistol ? 'bullet' : 'rifle',
         x: mz.x - sa * off, y: mz.y + ca * off, vx: c * speed, vy: sn * speed, speed, life,
-        dmg: Wc.damage * s.damageMult * (crit ? C.player.critMultiplier : 1), kb: Wc.knockback,
-        crit, pierce: (Wc.pierce || 0) + (w === 'sniper' ? 0 : s.pierce), hits: [], size: w === 'sniper' ? 5 : crit ? 4 : 3,
+        dmg: Wc.damage * gunDamage(p, w) * extra * s.damageMult * (crit ? C.player.critMultiplier : 1), kb: Wc.knockback,
+        crit, pierce: (Wc.pierce || 0) + gunPierce(p, w) + (w === 'sniper' ? 0 : s.pierce), hits: [], size: w === 'sniper' ? 5 : crit ? 4 : 3,
         fromX: p.x, fromY: p.y - 20, // ilk karede çarpışma oyuncunun gövdesinden (yapışık zombiler de vurulur)
       });
     }
@@ -2446,9 +2454,9 @@ function shootGun(w) {
 }
 function shootShotgun() {
   const p = player, s = p.stats, Wc = C.weapons.shotgun;
-  const n = Wc.pellets + 2 * s.shotgunPellets, mz = gunMuzzle(p), life = Wc.range / Wc.bulletSpeed;
+  const n = Wc.pellets + 2 * s.shotgunPellets, mz = gunMuzzle(p), life = Wc.range / Wc.bulletSpeed, aim = p.angle + aimError(p, 'shotgun');
   for (let i = 0; i < n; i++) {
-    const a = p.angle + (n > 1 ? (i / (n - 1) - 0.5) : 0) * Wc.spread + rand(-0.04, 0.04);
+    const a = aim + (n > 1 ? (i / (n - 1) - 0.5) : 0) * Wc.spread + rand(-0.04, 0.04);
     const sp = Wc.bulletSpeed * s.velocityMult * rand(0.85, 1.1), crit = Math.random() < s.crit;
     bullets.push({ kind: 'pellet', x: mz.x, y: mz.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, speed: sp, life, maxLife: life,
       dmg: Wc.damage * s.damageMult * (crit ? C.player.critMultiplier : 1), crit, pierce: 0, hits: [], size: 2.5,
@@ -2463,8 +2471,8 @@ function shootShotgun() {
 }
 function shootRocket() {
   const p = player, s = p.stats, Wc = C.weapons.rocket;
-  const mz = gunMuzzle(p), sp = Wc.bulletSpeed * s.velocityMult;
-  bullets.push({ kind: 'rocket', x: mz.x, y: mz.y, vx: Math.cos(p.angle) * sp, vy: Math.sin(p.angle) * sp, speed: sp,
+  const mz = gunMuzzle(p), sp = Wc.bulletSpeed * s.velocityMult, aim = p.angle + aimError(p, 'rocket');
+  bullets.push({ kind: 'rocket', x: mz.x, y: mz.y, vx: Math.cos(aim) * sp, vy: Math.sin(aim) * sp, speed: sp,
     life: Wc.range / Wc.bulletSpeed, dmg: Wc.damage * s.damageMult, crit: false, pierce: 0, hits: [], size: 6,
     radius: Wc.radius * (1 + 0.3 * s.rocketRadius), fromX: p.x, fromY: p.y - 20 });
   if (wReady('rocket')) { // arkadan çıkan duman
@@ -2563,7 +2571,7 @@ function drawTouchButtons() {
     let active = true, ratio = 1;
     if (b.id === 'dash') { ratio = 1 - clamp(p.dashCd / dashCooldown(p), 0, 1); active = ratio >= 1; }
     if (b.id === 'glory') active = !!gloryTarget;
-    if (b.id === 'reload') { active = !p.reload && p.mag[p.weapon] < C.weapons[p.weapon].mag && p.ammo[p.weapon] > 0; if (p.reload) ratio = p.reload.t / p.reload.dur; }
+    if (b.id === 'reload') { active = !p.reload && p.mag[p.weapon] < magSize(p, p.weapon) && p.ammo[p.weapon] > 0; if (p.reload) ratio = p.reload.t / p.reload.dur; }
     if (b.id === 'grenade') active = p.grenades > 0;
     if (b.id === 'rage') { ratio = p.rageT > 0 ? p.rageT / C.rage.time : p.rage / C.rage.max; active = p.rage >= C.rage.max; }
     ctx.fillStyle = active ? (b.id === 'glory' || b.id === 'rage' ? 'rgba(255,146,43,0.85)' : 'rgba(0,0,0,0.45)') : 'rgba(0,0,0,0.25)';
@@ -3238,8 +3246,8 @@ function drawZombieVector(z) {
   if (z.type === 'tank' && !flash) { ctx.fillStyle = '#495057'; ctx.beginPath(); ctx.arc(1, 0, 7.4, Math.PI * 0.55, Math.PI * 1.45); ctx.closePath(); ctx.fill(); }
   ctx.restore();
 }
-function drawBossTelegraph() { // atılma hattı: her boss için
-  for (const z of wave.bosses) {
+function drawBossTelegraph() { // atılma hattı: boss'lar ve boğalar
+  for (const z of zombies) {
     if (z.dead || z.state !== 'windup') continue;
     const P = z.dashP, B = C.zombies.boss, len = (P ? P.speed * P.dur : B.dashSpeed * B.dashDuration) + z.r;
     const pulse = 0.25 + 0.2 * Math.sin(performance.now() / 60);
@@ -3387,7 +3395,7 @@ function drawVignette() {
 function zombieAnim(z) {
   const A = C.anim[z.type], h = Math.abs(Math.sin(z.animT)); // h: 0 = yerde, 1 = tepede
   return {
-    h, bob: h * A.bob,
+    h, bob: h * A.bob + (z.hop || 0), // hop: sıçrayanın havadaki yüksekliği
     sx: lerp(1 + A.squash * 0.8, 1 - A.squash * 0.4, h), // yere inince basık, havada ince-uzun
     sy: lerp(1 - A.squash, 1 + A.squash * 0.6, h),
     rot: Math.sin(z.animT) * A.sway,                    // her zıplamada sağa/sola
@@ -3433,7 +3441,7 @@ function drawZombieSprite(z) {
   let tintA = 0, tintC = '#ffffff';
   if (z.hitFlash > 0) tintA = 0.85;
   else if (freezeActive() && !z.boss) { tintA = 0.4; }
-  else if (z.boss && z.state === 'windup') { tintA = 0.35 + 0.3 * Math.sin(performance.now() / 50); tintC = '#ff2020'; }
+  else if (z.state === 'windup') { tintA = 0.35 + 0.3 * Math.sin(performance.now() / 50); tintC = '#ff2020'; }
   else if (z.boss && z.enraged) { tintA = 0.22; tintC = '#ff2020'; }
   const tint = TINT[sp.key + tintC];
   if (tintA > 0 && tint) { ctx.globalAlpha = tintA; ctx.drawImage(tint, sp.sx, sp.sy, sp.sw, sp.sh, -sp.ax, -sp.ay, sp.sw, sp.sh); ctx.globalAlpha = 1; }
@@ -3640,7 +3648,7 @@ function drawZombieBars() {
   for (const z of zombies) {
     if (z.boss || !inView(z.x, z.y - 40, z.r + 60)) continue;
     const sp = zombieSprite(z), r = clamp(z.hp / z.maxHp, 0, 1);
-    const w = 42 * sc, h = 11 * sc, x = Math.round(z.x - w / 2), y = Math.round(z.y - sp.top * sp.s - h - 10);
+    const w = 42 * sc, h = 11 * sc, x = Math.round(z.x - w / 2), y = Math.round(z.y - (z.hop || 0) - sp.top * sp.s - h - 10);
     if (ok) {
       ctx.drawImage(fr, x, y, w, h);
       const fill = r > 0.5 ? IMG.zbarGreen : r > 0.25 ? IMG.zbarYellow : IMG.zbarRed;
@@ -3972,6 +3980,7 @@ function render() {
     drawComboHUD(12 + safe.top);
     drawSticks();
     drawTouchButtons();
+    drawCrosshair(); // js/balance.js
     drawRadio(frameDt);
     drawBanner();
     if (debugHitbox) hudText(L('HITBOX DEBUG (H): kırmızı zombi, yeşil oyuncu, sarı ayak çarpışması', 'HITBOX DEBUG (H): red zombie, green player, yellow foot collision'), 12 + safe.left, H - 16 - safe.bottom - (input.touchMode ? 150 : 0), 12, '#ffd43b', 'left', 800);
@@ -4002,6 +4011,7 @@ function freshArena() { // yeni harita, oyuncu ortada (oyun başı ve hikâyede 
   computeFlow(player.x, player.y); navTimer = C.nav.refresh;
 }
 function resetRun(mode, diff, biomeId) {
+  applyRules(mode); // Klasik özgün değerlerle, diğer modlar yeni dengeyle (js/balance.js)
   Sound.unlock();
   Object.assign(game, { mode, diff, chapter: 0, mutator: null, picksLeft: 0, waveClock: 0, glory: 0, bossHitless: true, rerolls: 0, ending: null, kingSeen: false, flash: 0 });
   setBiome(biomeId); applyLight();
@@ -4022,13 +4032,13 @@ function newGame() {
 
 function updatePickText() {
   const n = wave.num, left = game.picksLeft;
-  $('upSub').textContent = (n === 0 ? L('Hayatta kalmana yardım edecek bir özellik seç', 'Pick an upgrade to help you survive') : L(`Dalga ${n + 1} öncesi bir özellik seç`, `Pick an upgrade before wave ${n + 1}`)) + (left > 1 ? L(` (${left} hakkın var)`, ` (${left} picks left)`) : '');
+  $('upSub').textContent = (n === 0 ? L('Hayatta kalmana yardım edecek bir özellik seç', 'Pick an upgrade to help you survive') : L(`Dalga ${n + 1} öncesi bir özellik seç`, `Pick an upgrade before wave ${n + 1}`)) + (left > 1 ? L(` (${left} hakkın var)`, ` (${left} picks left)`) : '') + slotText();
 }
 function openUpgrade(first, ids) { // ids: kayıttan devam ederken aynı kartlar
   releaseInputs();
   banner = null;
   if (game.picksLeft <= 0) game.picksLeft = first ? M().firstPicks : M().picks;
-  currentCards = (ids || []).map(id => UPGRADES.find(u => u.id === id)).filter(Boolean);
+  currentCards = (ids || []).map(id => UPGRADE_BY_ID[id]).filter(Boolean);
   if (!currentCards.length) currentCards = rollUpgrades();
   $('upTitle').textContent = first ? L('Başlangıç Özelliği', 'Starting Upgrade') : L(`Dalga ${wave.num} Tamamlandı!`, `Wave ${wave.num} Cleared!`);
   updatePickText();
@@ -4040,12 +4050,12 @@ function openUpgrade(first, ids) { // ids: kayıttan devam ederken aynı kartlar
     const card = document.createElement('div');
     card.className = 'card ' + u.rarity;
     const cv = document.createElement('canvas'); cv.className = 'ic'; cv.width = cv.height = 16; // pikselli büyütülür (CSS)
-    cv.getContext('2d').drawImage(getPixelIcon(u.id), 0, 0, 16, 16);
+    cv.getContext('2d').drawImage(cardIcon(u), 0, 0, 16, 16);
     const txt = document.createElement('div'); txt.className = 'txt';
     txt.innerHTML = `<div class="rar">${L(RARITY[u.rarity].label, RARITY[u.rarity].en)}</div><div class="nm"></div><div class="ds"></div><div class="lv"></div>`;
     txt.querySelector('.nm').textContent = upgradeName(u);
     txt.querySelector('.ds').textContent = upgradeDesc(u, lv);
-    txt.querySelector('.lv').textContent = (lv > 0 ? L('Seviye ', 'Level ') + `${lv} → ${lv + 1}` : L('Yeni!', 'New!')) + `  ·  [${i + 1}]`;
+    txt.querySelector('.lv').textContent = (u.supply ? L('Yer kaplamaz', 'Uses no slot') : lv > 0 ? L('Seviye ', 'Level ') + `${lv} → ${lv + 1}` : L('Yeni!', 'New!')) + `  ·  [${i + 1}]`;
     card.appendChild(cv); card.appendChild(txt);
     card.addEventListener('click', () => chooseUpgrade(u));
     box.appendChild(card);
@@ -4058,8 +4068,10 @@ function chooseUpgrade(u) {
   if (state !== 'upgrade' || performance.now() < cardsReadyAt && u) return;
   if (u) {
     const p = player;
-    if (!p.levels[u.id]) p.order.push(u.id);
-    p.levels[u.id] = (p.levels[u.id] || 0) + 1;
+    if (!u.supply) {
+      if (!p.levels[u.id]) p.order.push(u.id);
+      p.levels[u.id] = (p.levels[u.id] || 0) + 1;
+    }
     u.apply(p.stats, p);
     Sound.play('pick');
   }
@@ -4177,6 +4189,7 @@ $('btnMute').addEventListener('touchstart', e => { e.preventDefault(); Sound.tog
 <script src="js/modes.js"></script>
 <script src="js/enemies.js"></script>
 <script src="js/arsenal.js"></script>
+<script src="js/balance.js"></script>
 <script src="js/story.js"></script>
 <script src="js/save.js"></script>
 <script>

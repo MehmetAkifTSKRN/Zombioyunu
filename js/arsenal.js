@@ -107,24 +107,25 @@ Object.assign(ICON_GLYPHS, {
 /* ---------- Ateş: alev ve zincir şimşek ---------- */
 function shootFlame() {
   const p = player, s = p.stats, Wc = C.weapons.flame, mz = gunMuzzle(p);
-  const a = p.angle + rand(-1, 1) * Wc.spread, sp = Wc.bulletSpeed * rand(0.8, 1.15);
-  bullets.push({ kind: 'flame', x: mz.x, y: mz.y, vx: Math.cos(a) * sp + p.vx * 0.4, vy: Math.sin(a) * sp + p.vy * 0.4, speed: sp, life: Wc.range / Wc.bulletSpeed, maxLife: Wc.range / Wc.bulletSpeed,
+  const a = p.angle + rand(-1, 1) * (Wc.spread + aimExtra(p, 'flame')), sp = Wc.bulletSpeed * rand(0.8, 1.15), life = Wc.range / Wc.bulletSpeed * flameRange(p);
+  bullets.push({ kind: 'flame', x: mz.x, y: mz.y, vx: Math.cos(a) * sp + p.vx * 0.4, vy: Math.sin(a) * sp + p.vy * 0.4, speed: sp, life, maxLife: life,
     dmg: Wc.damage * s.damageMult, kb: Wc.knockback, crit: false, pierce: 99, hits: [], size: 13, fromX: p.x, fromY: p.y - 20 });
   p.muzzle = 0.05; p.recoil = 0.25; p.flash = C.light.muzzleTime; shake = Math.max(shake, Wc.shake); Sound.synth('flame');
 }
 function shootTesla() {
-  const p = player, s = p.stats, Wc = C.weapons.tesla, mz = gunMuzzle(p), hit = new Set();
+  const p = player, s = p.stats, Wc = C.weapons.tesla, mz = gunMuzzle(p), hit = new Set(), cone = teslaCone(p), jumps = Wc.chains + cardLv(p, 'teslaCap') + s.pierce;
   let from = { x: mz.x, y: mz.y }, dmg = Wc.damage * s.damageMult, cur = null, best = 1e9;
   for (const z of zombies) { // ilk hedef: nişan konisi içindeki en yakın zombi
     if (z.dead) continue;
     const h = zombieHitbox(z, _hz), dx = h.x - mz.x, dy = h.y - mz.y, d = Math.hypot(dx, dy) - h.r, da = Math.abs(lerpAngle(0, Math.atan2(dy, dx) - p.angle, 1));
-    if (d < Wc.range * s.velocityMult && (da < Wc.cone || d < 40) && d + da * 260 < best && !segmentHitsObstacle(p.x, p.y, z.x, z.y)) { best = d + da * 260; cur = z; }
+    if (d < Wc.range * s.velocityMult && (da < cone || d < 40) && d + da * 260 < best && !segmentHitsObstacle(p.x, p.y, z.x, z.y)) { best = d + da * 260; cur = z; }
   }
   if (!cur) arcs.push({ pts: zigzag(mz.x, mz.y, mz.x + Math.cos(p.angle) * 260, mz.y + Math.sin(p.angle) * 260), life: 0.14, max: 0.14, col: '#6fe3ff', w: 3 });
-  for (let k = 0; cur && k <= Wc.chains + s.pierce; k++) {
+  for (let k = 0; cur && k <= jumps; k++) {
     const h = zombieHitbox(cur, {}), dx = h.x - from.x, dy = h.y - from.y, d = Math.hypot(dx, dy) || 1, crit = Math.random() < s.crit;
     arcs.push({ pts: zigzag(from.x, from.y, h.x, h.y), life: 0.2, max: 0.2, col: '#6fe3ff', w: 4 });
     hit.add(cur); hitZombie(cur, dmg * (crit ? C.player.critMultiplier : 1), dx / d, dy / d, 3, crit, h.x, h.y); // şimşek kalkanı deler
+    if (cardLv(p, 'teslaCap') > 0) cur.slowT = Math.max(cur.slowT || 0, 0.5);
     dmg *= Wc.falloff; from = { x: h.x, y: h.y };
     let nb = null, nd = Wc.chainRange;
     for (const z of zombies) { if (z.dead || hit.has(z)) continue; const q = zombieHitbox(z, _hz), e = Math.hypot(q.x - from.x, q.y - from.y); if (e < nd) { nd = e; nb = z; } }
@@ -209,7 +210,7 @@ const BOOSTS = {
   shield: { col: '116,192,252', w: 1.2, glyph: 'armor',   text: () => L('+50 KALKAN', '+50 SHIELD'), take: p => { p.shieldHp = Math.min(100, p.shieldHp + 50); } },
 };
 const boosts = [];
-function refillAmmo(p) { for (const w of WEAPON_ORDER) if (p.owned[w]) { p.mag[w] = C.weapons[w].mag; p.ammo[w] = C.weapons[w].reserveMax; } p.reload = null; }
+function refillAmmo(p) { for (const w of WEAPON_ORDER) if (p.owned[w]) { p.mag[w] = magSize(p, w); p.ammo[w] = C.weapons[w].reserveMax; } p.reload = null; }
 function dropBoost(x, y) { let r = Math.random() * Object.values(BOOSTS).reduce((a, b) => a + b.w, 0), id = 'heal'; for (const [k, b] of Object.entries(BOOSTS)) { r -= b.w; if (r <= 0) { id = k; break; } } boosts.push({ id, x, y, t: 0, life: C.boost.life }); }
 function updateBoosts(dt) {
   const p = player;
@@ -281,7 +282,7 @@ function killRewards(z, opts) {
 /* ---------- Pazar (kart ekranının altında) ---------- */
 const SHOP = [
   { id: 'heal',    icon: 'maxhp',     price: () => 40, name: () => L('Yarım can doldur', 'Heal half your health'), ok: p => p.hp < p.maxHp, buy: p => healPlayer(p.maxHp * 0.5) },
-  { id: 'ammo',    icon: 'firerate',  price: () => 45, name: () => L('Tüm cephaneyi doldur', 'Refill all ammo'), ok: p => WEAPON_ORDER.some(w => p.owned[w] && w !== 'pistol' && (p.ammo[w] < C.weapons[w].reserveMax || p.mag[w] < C.weapons[w].mag)), buy: refillAmmo },
+  { id: 'ammo',    icon: 'firerate',  price: () => 45, name: () => L('Tüm cephaneyi doldur', 'Refill all ammo'), ok: p => WEAPON_ORDER.some(w => p.owned[w] && w !== 'pistol' && (p.ammo[w] < C.weapons[w].reserveMax || p.mag[w] < magSize(p, w))), buy: refillAmmo },
   { id: 'grenade', icon: 'grenadier', price: () => 25, name: () => L('2 el bombası', '2 grenades'), ok: p => p.grenades < C.grenade.max, buy: p => { p.grenades = Math.min(C.grenade.max, p.grenades + 2); } },
   { id: 'turret',  icon: 'crit',      price: () => 85, name: () => L('Taret (sıradaki dalga)', 'Turret (next wave)'), ok: p => p.turretStock < 3, buy: p => { p.turretStock++; } },
   { id: 'card',    icon: 'damage',    price: () => 60 + 20 * Object.values(player.levels).reduce((x, y) => x + y, 0), name: () => L('+1 kart hakkı', '+1 card pick'), ok: () => game.picksLeft < 4, buy: () => { game.picksLeft++; updatePickText(); } },
@@ -309,7 +310,7 @@ function renderShop() {
 /* ---------- Oyuncu alanları, güncelleme ve HUD ---------- */
 function extendPlayer(p) {
   Object.assign(p.stats, { armor: 0, dashCd: 0, burn: 0, frostShot: 0, grenadier: 0, rageGain: 0, greed: 0, luck: 0 });
-  Object.assign(p, { owned: Object.fromEntries(START_WEAPONS.map(w => [w, true])), coins: M().coins || 0, grenades: C.grenade.start, grenadeCd: 0, rage: 0, rageT: 0, buffs: { quad: 0, freeze: 0 }, shieldHp: 0, slowT: 0, turretStock: 0 });
+  Object.assign(p, { owned: Object.fromEntries(START_WEAPONS.map(w => [w, true])), coins: M().coins || 0, grenades: C.grenade.start, grenadeCd: 0, rage: 0, rageT: 0, buffs: { quad: 0, freeze: 0 }, shieldHp: 0, slowT: 0, turretStock: 0, bloom: 0, bloomT: 0 });
   return p;
 }
 function updateArsenal(dt) {
