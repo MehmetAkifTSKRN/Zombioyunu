@@ -318,7 +318,7 @@ function zombieBrain(z, dt) {
     case 'necro':
       if (z.raiseT > 0) {
         z.raiseT -= dt; z.face = dx > 0 ? 1 : -1;
-        if (Math.random() < 0.5) addParticle({ kind: 5, x: z.x + rand(-26, 26), y: z.y - rand(0, 60), vx: 0, vy: -60, life: 0.4, max: 0.4, size: 8, grow: -8, drag: 1, color: '#8dff7a' });
+        if (Math.random() < 0.5) addParticle({ kind: 5, x: z.x + rand(-26, 26), y: z.y - rand(0, 60), vx: 0, vy: -60, life: 0.4, max: 0.4, size: 8, grow: -8, drag: 1, color: '141,255,122' }); // tür 5: 'r,g,b'
         if (z.raiseT <= 0) summonAround(z, 'crawler', T.raise, 64);
         return { vx: 0, vy: 0 };
       }

@@ -4150,6 +4150,7 @@ $('btnReroll').addEventListener('click', () => { // kartları altınla yenile
    Ana döngü
    ===================================================================== */
 function frame(now) {
+  requestAnimationFrame(frame); // en başta: bir karedeki hata oyunu dondurmasın
   let dt = (now - lastTime) / 1000;
   lastTime = now;
   if (dt > 0.05) dt = 0.05; // sekme değişimi vb. sonrası büyük sıçramaları önle
@@ -4177,7 +4178,6 @@ function frame(now) {
   }
   Music.tick(dt);
   render();
-  requestAnimationFrame(frame);
 }
 
 // Butonlarda tık sesi, ilk dokunuşta ses kilidini aç
