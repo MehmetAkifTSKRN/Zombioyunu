@@ -591,11 +591,28 @@ const FONT = '"Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif';
    Canvas ve ekran boyutu
    ===================================================================== */
 const canvas = $('game');
-const ctx = canvas.getContext('2d');
+const ctx = canvas.getContext('2d', { alpha: false }); // her kare baştan sona boyanır: saydamlık gerekmez
 let W = 0, H = 0, DPR = 1, viewScale = 1;
 const safe = { top: 0, right: 0, bottom: 0, left: 0 };
+// Otomatik çözünürlük: cihaz yetişemiyorsa çizim çözünürlüğü kademe kademe düşer. İşe yaramazsa geri alınır.
+const autoRes = { cap: 2, sum: 0, n: 0, skip: 60, before: 0, prev: 2, off: false };
+const RES_STEPS = [1.5, 1, 0.75], RES_FRAMES = 120, RES_SLOW = 1 / 42; // 42 FPS altı yavaş sayılır
+function tickAutoRes(dt) { // dt: kırpılmamış kare süresi
+  const A = autoRes;
+  if (A.off || state !== 'playing' || !(dt > 0) || dt > 0.25) return; // sekme değişimi gibi sıçramalar sayılmaz
+  if (A.skip > 0) { A.skip--; return; }
+  A.sum += dt;
+  if (++A.n < RES_FRAMES) return;
+  const avg = A.sum / A.n; A.sum = A.n = 0;
+  if (A.before && avg > A.before * 0.92) { A.cap = A.prev; A.off = true; resize(); return; } // sorun çözünürlük değilmiş
+  A.before = 0;
+  const next = RES_STEPS.find(s => s < DPR - 0.01);
+  if (next && avg > (next < 1 ? 1 / 33 : RES_SLOW)) { // 1'in altı bulanıklaşır: yalnızca oyun gerçekten zorlanıyorsa
+    A.before = avg; A.prev = A.cap; A.cap = next; A.skip = 30; resize();
+  }
+}
 function resize() {
-  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  DPR = Math.min(window.devicePixelRatio || 1, autoRes.cap);
   W = window.innerWidth; H = window.innerHeight;
   canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR);
   let vs = Math.max(W, H) / C.camera.viewWorldSize;
@@ -1123,6 +1140,17 @@ function vnoise(x, y, s) {
   const a = hash2(xi, yi, s), b = hash2(xi + 1, yi, s), c = hash2(xi, yi + 1, s), d = hash2(xi + 1, yi + 1, s);
   return (a + (b - a) * u) * (1 - v) + (c + (d - c) * u) * v;
 }
+// vnoise(px / size, wy / size, s) ile aynı sonuç: bir satır boyunca köşe değerleri yalnızca hücre değişince hesaplanır
+function noiseRow(size, s) {
+  let y = NaN, yi = 0, v = 0, xi = NaN, a = 0, b = 0, c = 0, d = 0;
+  return (wx, wy) => {
+    if (wy !== y) { y = wy; const q = wy / size, yf = q - (yi = Math.floor(q)); v = yf * yf * (3 - 2 * yf); xi = NaN; }
+    const x = wx / size, i = Math.floor(x);
+    if (i !== xi) { xi = i; a = hash2(i, yi, s); b = hash2(i + 1, yi, s); c = hash2(i, yi + 1, s); d = hash2(i + 1, yi + 1, s); }
+    const xf = x - i, u = xf * xf * (3 - 2 * xf);
+    return (a + (b - a) * u) * (1 - v) + (c + (d - c) * u) * v;
+  };
+}
 const BAYER4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(v => (v + 0.5) / 16 - 0.5);
 let GRASS = [[0x3b, 0x66, 0x33], [0x45, 0x75, 0x39], [0x4f, 0x83, 0x3f], [0x5a, 0x90, 0x46]];
 let DIRT = [[0x5e, 0x50, 0x36], [0x6e, 0x5e, 0x3f], [0x7d, 0x6b, 0x48]];
@@ -1136,15 +1164,16 @@ function renderChunk(ci, cj) {
   const img = g.createImageData(n, n), d = img.data;
   const gx0 = Math.round(ci * CHUNK / GP), gy0 = Math.round(cj * CHUNK / GP);
   const set = (x, y, rgb) => { if (x < 0 || y < 0 || x >= n || y >= n) return; const o = (y * n + x) * 4; d[o] = rgb[0]; d[o + 1] = rgb[1]; d[o + 2] = rgb[2]; d[o + 3] = 255; };
+  const nDirt = noiseRow(230, 3), nBig = noiseRow(170, 1), nSmall = noiseRow(48, 2);
   for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
     const gx = gx0 + x, gy = gy0 + y, wx = gx * GP, wy = gy * GP;
     const dither = BAYER4[(gy & 3) * 4 + (gx & 3)];
     let col;
-    const dn = vnoise(wx / 230, wy / 230, 3);
+    const dn = nDirt(wx, wy);
     if (dn > 0.75) { // toprak lekeleri
       col = DIRT[clamp(Math.floor((dn - 0.75) / 0.25 * 3 + dither * 1.2 + hash2(gx, gy, 9) * 0.6), 0, 2)];
     } else {
-      let v = 0.65 * vnoise(wx / 170, wy / 170, 1) + 0.35 * vnoise(wx / 48, wy / 48, 2);
+      let v = 0.65 * nBig(wx, wy) + 0.35 * nSmall(wx, wy);
       if (dn > 0.72) v -= 0.12; // toprağın etrafı biraz koyu
       col = GRASS[clamp(Math.floor(v * 4 + dither * 0.9), 0, 3)];
     }
@@ -3162,9 +3191,8 @@ function drawDecals() {
   for (const list of [drips, decals]) for (const d of list) {
     if (!inView(d.x, d.y, 70)) continue;
     ctx.globalAlpha = clamp(d.life / (d.max * 0.7), 0, 1) * 0.7; // ömrünün son %70'inde yavaşça solar
-    ctx.fillStyle = d.c; ctx.beginPath();
-    for (const b of d.blobs) { ctx.moveTo(d.x + b[0] + b[2], d.y + b[1]); ctx.ellipse(d.x + b[0], d.y + b[1], b[2], b[2] * 0.7, 0, 0, TAU); }
-    ctx.fill();
+    if (!d.path) { d.path = new Path2D(); for (const b of d.blobs) { d.path.moveTo(d.x + b[0] + b[2], d.y + b[1]); d.path.ellipse(d.x + b[0], d.y + b[1], b[2], b[2] * 0.7, 0, 0, TAU); } } // leke yerinden oynamaz: şekli bir kez kurulur
+    ctx.fillStyle = d.c; ctx.fill(d.path);
   }
   ctx.globalAlpha = 1;
 }
@@ -3782,8 +3810,9 @@ function punchLight(g, x, y, r, strength) {
   gr.addColorStop(1, 'rgba(0,0,0,0)');
   g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
 }
+const lightDarkness = () => (state === 'menu' ? C.light.menuDarkness : C.light.darkness);
 function drawLighting(cx, cy) {
-  const L = C.light, dark = state === 'menu' ? L.menuDarkness : L.darkness;
+  const L = C.light, dark = lightDarkness();
   if (dark <= 0) return;
   const res = L.resolution, lw = Math.max(1, Math.ceil(W * res)), lh = Math.max(1, Math.ceil(H * res));
   if (lightCv.width !== lw || lightCv.height !== lh) { lightCv.width = lw; lightCv.height = lh; }
@@ -3812,6 +3841,9 @@ function drawLighting(cx, cy) {
   for (const l of lights) punchLight(g, l.x, l.y, l.r, l.life / l.max);
   for (const b of bullets) if (b.kind === 'rocket') punchLight(g, b.x, b.y, 150, 0.85);
   for (const br of world.barrels) if (br.lit) punchLight(g, br.x, br.y - 16, 70, 0.6);
+  // soluklaştırma örtüsü karanlığın altına eklenir: ekran iki kez yerine bir kez boyanır
+  if (L.desaturate > 0) { g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'destination-over'; g.globalAlpha = L.desaturate * 0.45; g.fillStyle = '#5f7378'; g.fillRect(0, 0, lw, lh); g.globalAlpha = 1; }
+  if (L.fogAlpha > 0) { g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'destination-over'; g.drawImage(fogCv, 0, 0, fogCv.width / FOG_RES * res, fogCv.height / FOG_RES * res); }
   g.globalCompositeOperation = 'source-over';
   ctx.save(); ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.imageSmoothingEnabled = true;
   ctx.drawImage(lightCv, 0, 0, lw, lh, 0, 0, W, H);
@@ -3823,11 +3855,12 @@ function colorGrade() {
   ctx.save(); ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   ctx.globalCompositeOperation = 'multiply'; ctx.globalAlpha = 1; ctx.fillStyle = L.tint; ctx.fillRect(0, 0, W, H);
   // soluklaştırma: gri-mavi yarı saydam örtü ('saturation' karıştırması çok pahalı olduğu için)
-  if (L.desaturate > 0) { ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = L.desaturate * 0.45; ctx.fillStyle = '#5f7378'; ctx.fillRect(0, 0, W, H); }
+  if (L.desaturate > 0 && lightDarkness() <= 0) { ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = L.desaturate * 0.45; ctx.fillStyle = '#5f7378'; ctx.fillRect(0, 0, W, H); }
   ctx.restore();
 }
 // Sis: döşenebilir bir doku iki katmanda yavaşça kayar
 let fogTex = null;
+const FOG_RES = 0.25, fogCv = document.createElement('canvas'), fogCtx = fogCv.getContext('2d'); // iki katman küçük tuvalde birleşir, ekrana bir kez çizilir
 function makeFog() {
   const S = 256, c = document.createElement('canvas'); c.width = c.height = S;
   const g = c.getContext('2d');
@@ -3841,26 +3874,47 @@ function makeFog() {
   }
   return c;
 }
+// Karanlıkta sis ekrana ayrı çizilmez, ışık katmanının altına eklenir (drawLighting). Orada renk tonundan
+// sonra geldiği için dokunun rengi önceden tonla çarpılır: sonuç aynıdır.
+let fogTinted = null, fogTint = '';
+function tintedFog(tint) {
+  if (fogTint !== tint) {
+    fogTint = tint; fogTinted = document.createElement('canvas'); fogTinted.width = fogTinted.height = 256;
+    const g = fogTinted.getContext('2d'), t = hexRGB(tint);
+    g.drawImage(fogTex, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = `rgb(${[205, 220, 228].map((v, i) => Math.round(v * t[i] / 255))})`; g.fillRect(0, 0, 256, 256);
+  }
+  return fogTinted;
+}
 function drawFog() {
   const L = C.light;
   if (L.fogAlpha <= 0) return;
   if (!fogTex) fogTex = makeFog();
+  const dark = lightDarkness() > 0, tex = dark ? tintedFog(L.tint) : fogTex;
   const t = performance.now() / 1000;
-  ctx.save(); ctx.imageSmoothingEnabled = true;
+  const fw = Math.ceil(W * FOG_RES), fh = Math.ceil(H * FOG_RES), k = viewScale * FOG_RES, g = fogCtx;
+  if (fogCv.width !== fw || fogCv.height !== fh) { fogCv.width = fw; fogCv.height = fh; }
+  g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, fw, fh); g.setTransform(k, 0, 0, k, -view.l * k, -view.t * k);
   for (const [scale, sp, al] of [[3, 1, 1], [5, -0.6, 0.7]]) {
     const T = 256 * scale, ox = ((t * L.fogSpeed * sp) % T + T) % T, oy = ((t * L.fogSpeed * 0.4 * sp) % T + T) % T;
-    ctx.globalAlpha = L.fogAlpha * al;
+    g.globalAlpha = L.fogAlpha * al;
     const x0 = Math.floor((view.l - ox) / T) * T + ox, y0 = Math.floor((view.t - oy) / T) * T + oy;
-    for (let x = x0; x < view.r; x += T) for (let y = y0; y < view.b; y += T) ctx.drawImage(fogTex, x, y, T + 1, T + 1);
+    for (let x = x0; x < view.r; x += T) for (let y = y0; y < view.b; y += T) g.drawImage(tex, x, y, T + 1, T + 1);
   }
+  if (dark) return;
+  ctx.save(); ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.imageSmoothingEnabled = true;
+  ctx.drawImage(fogCv, 0, 0, fw / FOG_RES, fh / FOG_RES);
   ctx.restore();
 }
+let vigGrad = null, vigKey = '';
 function drawAtmosVignette() {
   const v = C.light.vignette;
   if (v <= 0) return;
-  const g = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.3, W / 2, H / 2, Math.hypot(W, H) * 0.55);
-  g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, `rgba(0,0,0,${v})`);
-  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  const key = W + 'x' + H + ':' + v;
+  if (key !== vigKey) { // yalnızca ekran boyutu değişince yeniden kurulur
+    vigKey = key; vigGrad = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.3, W / 2, H / 2, Math.hypot(W, H) * 0.55);
+    vigGrad.addColorStop(0, 'rgba(0,0,0,0)'); vigGrad.addColorStop(1, `rgba(0,0,0,${v})`);
+  }
+  ctx.fillStyle = vigGrad; ctx.fillRect(0, 0, W, H);
 }
 // Karanlıkta parlayan zombi gözleri (ışık katmanının üstüne, toplamalı çizilir)
 const glowCache = {};
@@ -4153,6 +4207,7 @@ function frame(now) {
   requestAnimationFrame(frame); // en başta: bir karedeki hata oyunu dondurmasın
   let dt = (now - lastTime) / 1000;
   lastTime = now;
+  tickAutoRes(dt);
   if (dt > 0.05) dt = 0.05; // sekme değişimi vb. sonrası büyük sıçramaları önle
   if (dt < 0) dt = 0;
   frameDt = dt; tickScene(dt);

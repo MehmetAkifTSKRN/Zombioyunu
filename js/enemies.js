@@ -478,10 +478,10 @@ function twinDeath(z) {
 
 /* ---------- Sprite üstü ayrıntılar: kalkan, seçkin halesi, boss auraları ---------- */
 function drawZombieBack(z) { // sprite'tan önce
-  if (z.elite) { const s = z.r * 5; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.45 + 0.15 * Math.sin(performance.now() / 160 + z.id); ctx.drawImage(glowSprite('255,212,59'), z.x - s / 2, z.y - 24 - s / 2, s, s); ctx.restore(); }
+  if (z.elite) { const s = z.r * 5; ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.45 + 0.15 * Math.sin(performance.now() / 160 + z.id); ctx.drawImage(glowSprite('255,212,59'), z.x - s / 2, z.y - 24 - s / 2, s, s); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; }
   if (z.mut) { // ayaklarının altında renkli halka: çimende parıltıdan daha iyi seçilir
     ctx.strokeStyle = 'rgba(0,0,0,0.55)'; ctx.lineWidth = 6; ctx.beginPath(); ctx.ellipse(z.x, z.y, z.r * 1.7, z.r * 0.75, 0, 0, TAU); ctx.stroke(); ctx.strokeStyle = `rgb(${MUTATIONS[z.mut].glow})`; ctx.lineWidth = 3; ctx.stroke();
-    const s = z.r * 5.5, hot = z.mut === 'frenzied' && z.hp < z.maxHp * 0.5; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = hot ? 0.9 : 0.5; ctx.drawImage(glowSprite(MUTATIONS[z.mut].glow), z.x - s / 2, z.y - 24 - s / 2, s, s); ctx.restore();
+    const s = z.r * 5.5, hot = z.mut === 'frenzied' && z.hp < z.maxHp * 0.5; ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = hot ? 0.9 : 0.5; ctx.drawImage(glowSprite(MUTATIONS[z.mut].glow), z.x - s / 2, z.y - 24 - s / 2, s, s); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
   }
   const aura = { ember: '255,120,40', frost: '120,210,255', subject: '150,100,255', king: '255,40,90', plague: '140,230,60' }[z.type];
   if (aura) { const s = z.r * (z.type === 'king' ? 9 : 6.5) * (1 + 0.06 * Math.sin(performance.now() / 200)); ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.5; ctx.drawImage(glowSprite(aura), z.x - s / 2, z.y - z.r * 1.8 - s / 2, s, s); ctx.restore(); }
